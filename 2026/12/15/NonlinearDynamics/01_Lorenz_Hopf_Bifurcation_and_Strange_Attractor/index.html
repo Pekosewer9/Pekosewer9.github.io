@@ -1,0 +1,444 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔 | Hexo</title><meta name="author" content="John Doe"><meta name="copyright" content="John Doe"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="参考教材：Steven H. Strogatz, Nonlinear Dynamics and Chaos（第 8.2 节、第 9 章）本文主线：从一维不动点与二维极限环出发 $\rightarrow$ 求解三维洛伦兹系统的不动点 $O, C^\pm$ $\rightarrow$ 揭示三维矩阵如何“拍扁”成二维平面并上演 Hopf 分岔 $\rightarrow$ 坐标平移与中心流形泰勒近似 $">
+<meta property="og:type" content="article">
+<meta property="og:title" content="01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔">
+<meta property="og:url" content="http://example.com/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="参考教材：Steven H. Strogatz, Nonlinear Dynamics and Chaos（第 8.2 节、第 9 章）本文主线：从一维不动点与二维极限环出发 $\rightarrow$ 求解三维洛伦兹系统的不动点 $O, C^\pm$ $\rightarrow$ 揭示三维矩阵如何“拍扁”成二维平面并上演 Hopf 分岔 $\rightarrow$ 坐标平移与中心流形泰勒近似 $">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/img/butterfly-icon.png">
+<meta property="article:published_time" content="2026-12-15T13:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-15T13:02:49.219Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="非线性动力学">
+<meta property="article:tag" content="Strogatz">
+<meta property="article:tag" content="洛伦兹系统">
+<meta property="article:tag" content="Hopf分岔">
+<meta property="article:tag" content="奇异吸引子">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔",
+  "url": "http://example.com/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/",
+  "image": "http://example.com/img/butterfly-icon.png",
+  "datePublished": "2026-12-15T13:00:00.000Z",
+  "dateModified": "2026-12-15T13:02:49.219Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "John Doe",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="http://example.com/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-15T13:00:00.000Z" title="Created 2026-12-15 21:00:00">2026-12-15</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-15T13:02:49.219Z" title="Updated 2026-12-15 21:02:49">2026-12-15</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Nonlinear-Dynamics/">Nonlinear Dynamics</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p><strong>参考教材</strong>：Steven H. Strogatz, <em>Nonlinear Dynamics and Chaos</em>（第 8.2 节、第 9 章）<br><strong>本文主线</strong>：从一维不动点与二维极限环出发 $\rightarrow$ 求解三维洛伦兹系统的不动点 $O, C^\pm$ $\rightarrow$ 揭示三维矩阵如何“拍扁”成二维平面并上演 Hopf 分岔 $\rightarrow$ 坐标平移与中心流形泰勒近似 $\rightarrow$ 亚临界分岔的交替稳定性与“整体稳定、局部混沌”的奇异吸引子。</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="引言：当动力系统从二维迈向三维"><a href="#引言：当动力系统从二维迈向三维" class="headerlink" title="引言：当动力系统从二维迈向三维"></a>引言：当动力系统从二维迈向三维</h2><p>在学习一维与二维非线性动力系统时，轨迹的最终归宿（吸引子）显得温和而可预测：在一维直线上，有界轨迹只能停在某个<strong>稳定不动点</strong>；在二维平面上，由于轨迹不能自相交，除不动点外最多再出现一种规则的周期归宿——<strong>极限环（Limit Cycle）</strong>。</p>
+<p>然而，当我们跨入<strong>三维相空间</strong>，情况发生了质变。1963 年，气象学家 Edward Lorenz 在简化大气对流方程时写下了一组仅有三个变量的常微分方程。在标准参数下，这个确定性系统里的轨迹既不趋于任何不动点，也不逃逸至无穷远，更不愿陷入死板的周期循环——它在三维空间中编织出一只永不重复的“双翼蝴蝶”，即<strong>奇异吸引子（Strange Attractor）</strong>。</p>
+<p>本文顺着层层递进的思路，尝试回答初学者面对洛伦兹系统时最核心的三个问题：</p>
+<ol>
+<li>蝴蝶两只翅膀正中间的“眼” $C^+$ 与 $C^-$ 从何而来？</li>
+<li>洛伦兹系统明明是<strong>三维（$3\times 3$ 矩阵）</strong>的，经典<strong>二维</strong>的 Hopf 分岔究竟藏在哪里？</li>
+<li>为什么这里的 Hopf 分岔是<strong>亚临界（Subcritical）</strong>的？分岔前后中心点、内圈、外圈（蝴蝶）谁稳定、谁不稳定？</li>
+</ol>
+<hr>
+<h2 id="一、-洛伦兹方程、雅可比矩阵与不动点求解"><a href="#一、-洛伦兹方程、雅可比矩阵与不动点求解" class="headerlink" title="一、 洛伦兹方程、雅可比矩阵与不动点求解"></a>一、 洛伦兹方程、雅可比矩阵与不动点求解</h2><p>遵循 Strogatz 教材记号，洛伦兹方程组为：</p>
+<script type="math/tex; mode=display">
+\begin{cases}
+\dot{x} = \sigma (y - x), \\
+\dot{y} = r x - y - x z, \\
+\dot{z} = x y - b z.
+\end{cases}</script><p>其中 $x$ 表示对流滚筒的翻转速率（正负代表顺/逆时针），$y$ 表示水平温差，$z$ 表示垂直温度分布畸变；$\sigma, b, r &gt; 0$ 为控制参数，标准混沌取值为 $\sigma = 10,\ b = 8/3,\ r = 28$。</p>
+<p>对向量场求偏导，得到任意点 $(x, y, z)$ 处的 $3\times 3$ 雅可比矩阵：</p>
+<script type="math/tex; mode=display">
+J(x, y, z) =
+\begin{pmatrix}
+-\sigma & \sigma & 0 \\
+r - z & -1 & -x \\
+y & x & -b
+\end{pmatrix}.</script><h3 id="求解全部不动点"><a href="#求解全部不动点" class="headerlink" title="求解全部不动点"></a>求解全部不动点</h3><p>令 $\dot{x} = \dot{y} = \dot{z} = 0$，联立方程组：</p>
+<script type="math/tex; mode=display">
+\begin{cases}
+\sigma(y - x) = 0 \implies y = x, \\
+x y - b z = 0 \implies x^2 = b z, \\
+r x - y - x z = 0 \implies (r - 1)x - x z = 0.
+\end{cases}</script><p>由第三式立刻分出两类解：</p>
+<ul>
+<li><strong>原点（静止状态）</strong>：$x = 0 \implies y = 0,\ z = 0$，即 $O = (0,\ 0,\ 0)^\top$。</li>
+<li><strong>非零对称不动点（当 $r &gt; 1$ 时由叉形分岔生出）</strong>：$x \neq 0 \implies z = r - 1$，代回 $x^2 = b z$ 得 $x = y = \pm \sqrt{b(r - 1)}$：</li>
+</ul>
+<script type="math/tex; mode=display">
+C^+ = \begin{pmatrix} +\sqrt{b(r-1)} \\ +\sqrt{b(r-1)} \\ r - 1 \end{pmatrix}, \qquad
+C^- = \begin{pmatrix} -\sqrt{b(r-1)} \\ -\sqrt{b(r-1)} \\ r - 1 \end{pmatrix}.</script><blockquote>
+<p><strong>注意</strong>：$C^+$ 与 $C^-$ 并非忽略 $z$ 得到的二维点，而是实打实悬浮在高度 $z = r - 1$ 处的三维不动点。代入标准参数 $b = 8/3,\ r = 28$，可得：</p>
+<script type="math/tex; mode=display">C^+ \approx (+8.49,\ +8.49,\ 27), \qquad C^- \approx (-8.49,\ -8.49,\ 27).</script></blockquote>
+<img src="/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/fig1_lorenz_butterfly.png" class="" title="洛伦兹奇异吸引子三维全景与 x-z 对称投影">
+<p>如图 1 所示，$C^+$ 与 $C^-$ 正好位于蝴蝶左右两只翅膀的空洞中心（“蝴蝶眼”），且两翼关于 $x = 0$ 严格对称。</p>
+<hr>
+<h2 id="二、-三维洛伦兹在哪里发生-Hopf-分岔？"><a href="#二、-三维洛伦兹在哪里发生-Hopf-分岔？" class="headerlink" title="二、 三维洛伦兹在哪里发生 Hopf 分岔？"></a>二、 三维洛伦兹在哪里发生 Hopf 分岔？</h2><p>Hopf 分岔通常在二维平面中介绍（$2\times 2$ 矩阵的一对共轭复特征值穿过虚轴）。在三维洛伦兹系统中，它在 $C^+$ 与 $C^-$ 处同样发生，关键在于<strong>三维特征值的“分工降维”</strong>。</p>
+<p>计算 $3\times 3$ 矩阵 $J(C^\pm)$ 的三个特征值，会发现它们具有截然不同的角色：</p>
+<ol>
+<li><strong>一个很大的负实特征值 $\lambda_1 \ll 0$</strong>（在 $r = 28$ 时 $\lambda_1 \approx -13.85$）：<br>沿其对应的实特征向量 $\mathbf{v}_1$ 方向，扰动以 $e^{-13.85 t}$ 的极快速度衰减归零——就像一只大手，在极短时间内将三维空间中的轨迹<strong>迅速“拍扁”到一张倾斜的二维切平面上</strong>。</li>
+<li><strong>一对共轭复特征值 $\lambda_{2,3} = \alpha \pm i\omega$</strong>：<br>它们完全支配上述二维切平面内的<strong>旋转动力学</strong>。虚部 $\omega$ 决定绕 $C^\pm$ 旋转的角频率，实部 $\alpha$ 决定轨迹向内收缩（$\alpha &lt; 0$）还是向外扩张（$\alpha &gt; 0$）。</li>
+</ol>
+<p>随着控制参数 $r$ 增大，实部 $\alpha(r)$ 在临界值 $r_H = \sigma\frac{\sigma + b + 3}{\sigma - b - 1} \approx 24.74$ 处穿过零点：</p>
+<ul>
+<li><strong>分岔前（如 $r = 20 &lt; r_H$）</strong>：$\lambda<em>1 = -13.36$，$\lambda</em>{2,3} = -0.155 \pm 8.71i$（$\alpha &lt; 0$）。轨迹先被拍平，随后在二维平面内<strong>螺旋向内收敛</strong>至 $C^+$。</li>
+<li><strong>分岔后（如 $r = 28 &gt; r_H$）</strong>：$\lambda<em>1 = -13.85$，$\lambda</em>{2,3} = +0.094 \pm 10.19i$（$\alpha &gt; 0$）。轨迹同样先被拍平，但落到平面上后<strong>螺旋向外甩出</strong>——由于 $\alpha = +0.094$ 很小而 $\omega = 10.19$ 很大，轨迹每绕 $C^+$ 转一圈仅略微外扩，从而在 $C^+$ 周围织出螺旋状的蝴蝶右翼（对称地，在 $C^-$ 周围织出左翼）。</li>
+</ul>
+<img src="/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/fig2_3d_to_2d_hopf.png" class="" title="三维洛伦兹系统在 C+ 附近迅速拍平到二维平面并发生 Hopf 分岔">
+<p>图 2 直观地展示了这一过程：从二维薄板正上方与正下方出发的轨迹（玫红虚线），仅用 $0.18\text{ s}$ 就被 $\mathbf{v}_1$ 拍平至平面上，随后在平面内上演标准的二维 Hopf 分岔。</p>
+<hr>
+<h2 id="三、-坐标平移、线性化与中心流形泰勒近似"><a href="#三、-坐标平移、线性化与中心流形泰勒近似" class="headerlink" title="三、 坐标平移、线性化与中心流形泰勒近似"></a>三、 坐标平移、线性化与中心流形泰勒近似</h2><p>为了从数学上判断 $r = r_H$ 处的 Hopf 分岔是<strong>超临界</strong>还是<strong>亚临界</strong>，需要将坐标原点平移至不动点 $C^+$，将方程严格拆分为“线性部分 + 二次非线性部分”。</p>
+<h3 id="3-1-坐标平移与精确拆分"><a href="#3-1-坐标平移与精确拆分" class="headerlink" title="3.1 坐标平移与精确拆分"></a>3.1 坐标平移与精确拆分</h3><p>记 $c = \sqrt{b(r-1)}$（即 $c^2 = b(r-1)$），引入相对于 $C^+$ 的偏移向量 $\mathbf{u} = (u, v, w)^\top$：</p>
+<script type="math/tex; mode=display">
+x = c + u, \qquad y = c + v, \qquad z = (r - 1) + w.</script><p>逐项代入原方程并化简（所有常数项恰好抵消为零）：</p>
+<script type="math/tex; mode=display">
+\begin{aligned}
+\dot{u} &= \sigma\big((c + v) - (c + u)\big) = -\sigma u + \sigma v, \\
+\dot{v} &= r(c + u) - (c + v) - (c + u)\big((r - 1) + w\big) = u - v - c w - u w, \\
+\dot{w} &= (c + u)(c + v) - b\big((r - 1) + w\big) = c u + c v - b w + u v.
+\end{aligned}</script><p>写成紧凑的矩阵形式 $\dot{\mathbf{u}} = J(C^+)\mathbf{u} + \mathbf{Q}(\mathbf{u}, \mathbf{u})$：</p>
+<script type="math/tex; mode=display">
+\begin{pmatrix} \dot{u} \\ \dot{v} \\ \dot{w} \end{pmatrix}
+=
+\underbrace{
+\begin{pmatrix}
+-\sigma & \sigma & 0 \\
+1 & -1 & -c \\
+c & c & -b
+\end{pmatrix}
+}_{J(C^+)\ \text{线性部分}}
+\begin{pmatrix} u \\ v \\ w \end{pmatrix}
++
+\underbrace{
+\begin{pmatrix}
+0 \\ -u w \\ u v
+\end{pmatrix}
+}_{\mathbf{Q}(\mathbf{u},\mathbf{u})\ \text{二次非线性项}}.</script><h3 id="3-2-中心流形泰勒近似：三次项从何而来？"><a href="#3-2-中心流形泰勒近似：三次项从何而来？" class="headerlink" title="3.2 中心流形泰勒近似：三次项从何而来？"></a>3.2 中心流形泰勒近似：三次项从何而来？</h3><p>在 $r = r_H$ 处，沿强衰减方向 $\mathbf{v}_1$ 的偏离高度 $h$ 会迅速贴合二维弯曲流形（中心流形）。设二维切平面内的坐标为 $(p, q)$，对高度 $h$ 做二阶泰勒近似：</p>
+<script type="math/tex; mode=display">
+h(p, q) \approx a_1 p^2 + a_2 p q + a_3 q^2 \sim \mathcal{O}(\rho^2), \qquad \rho = \sqrt{p^2 + q^2}.</script><p>将 $h \sim \mathcal{O}(\rho^2)$ 代回原方程的二次非线性项 $\mathbf{Q}(\mathbf{u}, \mathbf{u})$（形如 $p \cdot h$），<strong>一次项与二次项相乘便自然生成了三次项 $\mathcal{O}(\rho^3)$</strong>。再转入极坐标 $(\rho, \theta)$ 并对快变旋转角 $\theta$ 取平均，径向演化方程即化简为 Hopf 分岔的标准型（为避免与洛伦兹参数 $r$ 混淆，此处用 $\rho$ 表示半径）：</p>
+<script type="math/tex; mode=display">
+\dot{\rho} = \mu \rho + \ell_1 \rho^3 + \mathcal{O}(\rho^5), \qquad \mu = \alpha(r) \propto (r - r_H).</script><p>其中 $\ell_1$ 称为<strong>第一 Lyapunov 系数</strong>：</p>
+<ul>
+<li>若 $\ell_1 &lt; 0$，三次项将轨迹向内拉回，为<strong>超临界（Supercritical）Hopf 分岔</strong>（温柔地生出小幅稳定极限环）；</li>
+<li>若 $\ell_1 &gt; 0$，三次项将轨迹向外推离，为<strong>亚临界（Subcritical）Hopf 分岔</strong>（必须依赖更高阶的 $-\rho^5$ 或远方吸引子兜底，过分岔点时发生剧烈跳变）。</li>
+</ul>
+<p>对于标准洛伦兹参数（$\sigma = 10,\ b = 8/3$），严格解析计算给出 $\ell_1 &gt; 0$，从而从数学上确立了 <strong>$C^\pm$ 处发生的是亚临界 Hopf 分岔</strong>。</p>
+<hr>
+<h2 id="四、-亚临界-Hopf-分岔的交替稳定性与“外圈蝴蝶”"><a href="#四、-亚临界-Hopf-分岔的交替稳定性与“外圈蝴蝶”" class="headerlink" title="四、 亚临界 Hopf 分岔的交替稳定性与“外圈蝴蝶”"></a>四、 亚临界 Hopf 分岔的交替稳定性与“外圈蝴蝶”</h2><p>以经典的亚临界标准型 $\dot{\rho} = \mu \rho + \rho^3 - \rho^5$（含五次兜底项）为例，可以彻底厘清“分岔前后谁稳定、谁不稳定”的问题：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">阶段</th>
+<th style="text-align:center">中心不动点 ($\rho = 0$)</th>
+<th style="text-align:center">内圈小极限环</th>
+<th style="text-align:center">外圈大极限环（洛伦兹中对应蝴蝶）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>分岔前</strong> ($-\frac{1}{4} &lt; \mu &lt; 0$)</td>
+<td style="text-align:center"><strong>稳定</strong></td>
+<td style="text-align:center"><strong>不稳定</strong>（警戒圈，越缩越小）</td>
+<td style="text-align:center"><strong>稳定</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>分岔瞬间</strong> ($\mu = 0$)</td>
+<td style="text-align:center">被内圈撞击失稳</td>
+<td style="text-align:center">缩成一点并消失</td>
+<td style="text-align:center"><strong>稳定</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>分岔后</strong> ($\mu &gt; 0$)</td>
+<td style="text-align:center"><strong>不稳定</strong></td>
+<td style="text-align:center">不存在</td>
+<td style="text-align:center"><strong>稳定</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<img src="/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/fig3_subcritical_hopf_stability.png" class="" title="亚临界 Hopf 分岔标准型的交替稳定性与剧烈跳变">
+<p>从图 3(b) 的一维径向流速曲线 $\dot{\rho}(\rho)$ 可以一眼看出：<strong>相邻的平衡态必然保持“稳定 $\to$ 不稳定 $\to$ 稳定”的交替规律</strong>。</p>
+<ul>
+<li>分岔前（$\mu &lt; 0$），系统处于<strong>双稳态</strong>：若初始扰动小于不稳定内环（警戒线），轨迹缩回稳定中心；一旦跨过警戒线，便被甩向稳定的外圈。</li>
+<li>分岔后（$\mu &gt; 0$），不稳定内环吞并中心点使其失稳，所有轨迹失去局部庇护，只能<strong>剧烈跳变</strong>到外围的大吸引子上——在三维洛伦兹系统中，这个在远处兜底的“外圈稳定归宿”，正是<strong>蝴蝶奇异吸引子</strong>。</li>
+</ul>
+<hr>
+<h2 id="五、-关键补充：课堂笔记之外不可忽略的四个核心洞察"><a href="#五、-关键补充：课堂笔记之外不可忽略的四个核心洞察" class="headerlink" title="五、 关键补充：课堂笔记之外不可忽略的四个核心洞察"></a>五、 关键补充：课堂笔记之外不可忽略的四个核心洞察</h2><p>结合上述推导，有四个在初学者笔记中容易遗漏、但对真正吃透洛伦兹系统至关重要的补充要点：</p>
+<h3 id="1-为什么轨迹一定会被“拍扁”？——散度与体积收缩"><a href="#1-为什么轨迹一定会被“拍扁”？——散度与体积收缩" class="headerlink" title="1. 为什么轨迹一定会被“拍扁”？——散度与体积收缩"></a>1. 为什么轨迹一定会被“拍扁”？——散度与体积收缩</h3><p>计算洛伦兹向量场的散度（恰好等于雅可比矩阵 $J$ 的迹）：</p>
+<script type="math/tex; mode=display">
+\nabla \cdot \mathbf{f} = \frac{\partial \dot{x}}{\partial x} + \frac{\partial \dot{y}}{\partial y} + \frac{\partial \dot{z}}{\partial z} = -(\sigma + 1 + b) = -\frac{41}{3} \approx -13.67 < 0.</script><p>由 Liouville 公式，相空间中任意体积元均按 $V(t) = V(0)e^{-13.67 t}$ 指数坍缩至零！这不仅解释了为何 $C^+$ 处三个特征值之和 $\lambda_1 + \lambda_2 + \lambda_3 = \operatorname{tr}(J) = -13.67$ 必然存在巨大的负实特征值，也解释了为何蝴蝶吸引子体积为零、呈类似“千层酥”的<strong>分形薄片结构</strong>（分形维数 $D_f \approx 2.06$）。</p>
+<h3 id="2-“外圈蝴蝶是稳定的”的两面性：碗稳而珠乱"><a href="#2-“外圈蝴蝶是稳定的”的两面性：碗稳而珠乱" class="headerlink" title="2. “外圈蝴蝶是稳定的”的两面性：碗稳而珠乱"></a>2. “外圈蝴蝶是稳定的”的两面性：碗稳而珠乱</h3><p>说“最外圈的蝴蝶是稳定的”，必须严格区分两个层次：</p>
+<ul>
+<li><strong>整体集合是稳定的（吸引性）</strong>：如同巨大的碗，无论初值扔在三维空间的何处，轨迹最终都会滚入蝴蝶薄片内，永不逃逸；</li>
+<li><strong>内部单条轨迹是极度不稳定的（混沌性）</strong>：如同碗内互相排斥的小磁珠，两条初始距离极小的轨迹虽然同在蝴蝶上，却会以指数速率分道扬镳（蝴蝶效应，最大 Lyapunov 指数 $\lambda_{\max} \approx 0.906 &gt; 0$）。</li>
+</ul>
+<h3 id="3-不稳定内环从哪来？——完整的-r-参数路线图"><a href="#3-不稳定内环从哪来？——完整的-r-参数路线图" class="headerlink" title="3. 不稳定内环从哪来？——完整的 $r$ 参数路线图"></a>3. 不稳定内环从哪来？——完整的 $r$ 参数路线图</h3><p>洛伦兹系统从静态到混沌并非一步到位，而是经历了清晰的四幕剧：</p>
+<ol>
+<li><strong>$r = 1$</strong>：原点 $O$ 发生超临界叉形分岔，生出稳定的 $C^\pm$；</li>
+<li><strong>$r \approx 13.93$（同宿分岔）</strong>：在 $C^\pm$ 外围生出两个<strong>不稳定的极限环</strong>，并随 $r$ 增大不断向 $C^\pm$ 收缩；</li>
+<li><strong>$r \in (24.06,\ 24.74)$（双稳态共存区）</strong>：外围的混沌蝴蝶已经形成，而 $C^\pm$ 尚未失稳——此时<strong>稳定不动点与奇异吸引子共存</strong>；</li>
+<li><strong>$r_H \approx 24.74$（亚临界 Hopf 分岔）</strong>：不稳定极限环缩至零并撞失稳 $C^\pm$，系统全面进入全局混沌（如 $r = 28$）。</li>
+</ol>
+<h3 id="4-对称性伏笔：-mathbb-Z-2-旋转对称性与单变量观测"><a href="#4-对称性伏笔：-mathbb-Z-2-旋转对称性与单变量观测" class="headerlink" title="4. 对称性伏笔：$\mathbb{Z}_2$ 旋转对称性与单变量观测"></a>4. 对称性伏笔：$\mathbb{Z}_2$ 旋转对称性与单变量观测</h3><p>洛伦兹方程在绕 $z$ 轴旋转 $180^\circ$ 的变换 $S(x, y, z) = (-x, -y, z)$ 下严格不变（$\mathbb{Z}_2$ 对称群）。这一看似平凡的对称性带来一个极具启发性的后续研究问题：</p>
+<blockquote>
+<p>如果在真实实验中我们无法同时测量 $(x, y, z)$，而只能记录<strong>单个变量</strong>的时间序列，那么仅凭 $x(t)$ 可以通过 Takens 延迟嵌入完整还原三维蝴蝶；但如果只观测在对称变换下不变的 $z(t)$，由于左右两翼对称点共享完全相同的 $z(t)$，重构出的吸引子将发生<strong>对称性折叠</strong>——从原吸引子 $A$ 坍缩为商吸引子 $A / \mathbb{Z}_2$（双翼叠合为“独翼”）。</p>
+</blockquote>
+<p>这部分有趣的数值探索与群论分析，将留作下一篇笔记的专题内容。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="http://example.com">John Doe</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="http://example.com/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/">http://example.com/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E9%9D%9E%E7%BA%BF%E6%80%A7%E5%8A%A8%E5%8A%9B%E5%AD%A6/">非线性动力学</a><a class="post-meta__tags" href="/tags/Strogatz/">Strogatz</a><a class="post-meta__tags" href="/tags/%E6%B4%9B%E4%BC%A6%E5%85%B9%E7%B3%BB%E7%BB%9F/">洛伦兹系统</a><a class="post-meta__tags" href="/tags/Hopf%E5%88%86%E5%B2%94/">Hopf分岔</a><a class="post-meta__tags" href="/tags/%E5%A5%87%E5%BC%82%E5%90%B8%E5%BC%95%E5%AD%90/">奇异吸引子</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/" title="04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — PCA &amp; Matrix Norms (Gilbert Strang)本讲主线：低秩近似与 Eckart–Young 定理 $\rightarrow$ 三大矩阵范数（$L_2, F, \text{Nuclear}$）与正交不变性 $\rightarrow$ Netflix 缺失值补全 $\rightarrow$ PCA 实战与最小二乘法（OLS）的本质区别。    一、 低秩近似与 Eckart–Young 定理对于任意矩阵 $A \in \mathbb{R}^{m \times n}$（秩为 $r$），其 SVD 可以写成秩-1 矩阵之和： A = U \Sigma V^T = \sum_{i=1}^{r} \sigma_i u_i v_i^T \qquad (\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r > 0)提...</div></div></div></a></nav></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">John Doe</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">55</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">80</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">2</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BC%95%E8%A8%80%EF%BC%9A%E5%BD%93%E5%8A%A8%E5%8A%9B%E7%B3%BB%E7%BB%9F%E4%BB%8E%E4%BA%8C%E7%BB%B4%E8%BF%88%E5%90%91%E4%B8%89%E7%BB%B4"><span class="toc-number">1.</span> <span class="toc-text">引言：当动力系统从二维迈向三维</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81-%E6%B4%9B%E4%BC%A6%E5%85%B9%E6%96%B9%E7%A8%8B%E3%80%81%E9%9B%85%E5%8F%AF%E6%AF%94%E7%9F%A9%E9%98%B5%E4%B8%8E%E4%B8%8D%E5%8A%A8%E7%82%B9%E6%B1%82%E8%A7%A3"><span class="toc-number">2.</span> <span class="toc-text">一、 洛伦兹方程、雅可比矩阵与不动点求解</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B1%82%E8%A7%A3%E5%85%A8%E9%83%A8%E4%B8%8D%E5%8A%A8%E7%82%B9"><span class="toc-number">2.1.</span> <span class="toc-text">求解全部不动点</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81-%E4%B8%89%E7%BB%B4%E6%B4%9B%E4%BC%A6%E5%85%B9%E5%9C%A8%E5%93%AA%E9%87%8C%E5%8F%91%E7%94%9F-Hopf-%E5%88%86%E5%B2%94%EF%BC%9F"><span class="toc-number">3.</span> <span class="toc-text">二、 三维洛伦兹在哪里发生 Hopf 分岔？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81-%E5%9D%90%E6%A0%87%E5%B9%B3%E7%A7%BB%E3%80%81%E7%BA%BF%E6%80%A7%E5%8C%96%E4%B8%8E%E4%B8%AD%E5%BF%83%E6%B5%81%E5%BD%A2%E6%B3%B0%E5%8B%92%E8%BF%91%E4%BC%BC"><span class="toc-number">4.</span> <span class="toc-text">三、 坐标平移、线性化与中心流形泰勒近似</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E5%9D%90%E6%A0%87%E5%B9%B3%E7%A7%BB%E4%B8%8E%E7%B2%BE%E7%A1%AE%E6%8B%86%E5%88%86"><span class="toc-number">4.1.</span> <span class="toc-text">3.1 坐标平移与精确拆分</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E4%B8%AD%E5%BF%83%E6%B5%81%E5%BD%A2%E6%B3%B0%E5%8B%92%E8%BF%91%E4%BC%BC%EF%BC%9A%E4%B8%89%E6%AC%A1%E9%A1%B9%E4%BB%8E%E4%BD%95%E8%80%8C%E6%9D%A5%EF%BC%9F"><span class="toc-number">4.2.</span> <span class="toc-text">3.2 中心流形泰勒近似：三次项从何而来？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81-%E4%BA%9A%E4%B8%B4%E7%95%8C-Hopf-%E5%88%86%E5%B2%94%E7%9A%84%E4%BA%A4%E6%9B%BF%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%B8%8E%E2%80%9C%E5%A4%96%E5%9C%88%E8%9D%B4%E8%9D%B6%E2%80%9D"><span class="toc-number">5.</span> <span class="toc-text">四、 亚临界 Hopf 分岔的交替稳定性与“外圈蝴蝶”</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81-%E5%85%B3%E9%94%AE%E8%A1%A5%E5%85%85%EF%BC%9A%E8%AF%BE%E5%A0%82%E7%AC%94%E8%AE%B0%E4%B9%8B%E5%A4%96%E4%B8%8D%E5%8F%AF%E5%BF%BD%E7%95%A5%E7%9A%84%E5%9B%9B%E4%B8%AA%E6%A0%B8%E5%BF%83%E6%B4%9E%E5%AF%9F"><span class="toc-number">6.</span> <span class="toc-text">五、 关键补充：课堂笔记之外不可忽略的四个核心洞察</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E4%B8%BA%E4%BB%80%E4%B9%88%E8%BD%A8%E8%BF%B9%E4%B8%80%E5%AE%9A%E4%BC%9A%E8%A2%AB%E2%80%9C%E6%8B%8D%E6%89%81%E2%80%9D%EF%BC%9F%E2%80%94%E2%80%94%E6%95%A3%E5%BA%A6%E4%B8%8E%E4%BD%93%E7%A7%AF%E6%94%B6%E7%BC%A9"><span class="toc-number">6.1.</span> <span class="toc-text">1. 为什么轨迹一定会被“拍扁”？——散度与体积收缩</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E2%80%9C%E5%A4%96%E5%9C%88%E8%9D%B4%E8%9D%B6%E6%98%AF%E7%A8%B3%E5%AE%9A%E7%9A%84%E2%80%9D%E7%9A%84%E4%B8%A4%E9%9D%A2%E6%80%A7%EF%BC%9A%E7%A2%97%E7%A8%B3%E8%80%8C%E7%8F%A0%E4%B9%B1"><span class="toc-number">6.2.</span> <span class="toc-text">2. “外圈蝴蝶是稳定的”的两面性：碗稳而珠乱</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E4%B8%8D%E7%A8%B3%E5%AE%9A%E5%86%85%E7%8E%AF%E4%BB%8E%E5%93%AA%E6%9D%A5%EF%BC%9F%E2%80%94%E2%80%94%E5%AE%8C%E6%95%B4%E7%9A%84-r-%E5%8F%82%E6%95%B0%E8%B7%AF%E7%BA%BF%E5%9B%BE"><span class="toc-number">6.3.</span> <span class="toc-text">3. 不稳定内环从哪来？——完整的 $r$ 参数路线图</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%AF%B9%E7%A7%B0%E6%80%A7%E4%BC%8F%E7%AC%94%EF%BC%9A-mathbb-Z-2-%E6%97%8B%E8%BD%AC%E5%AF%B9%E7%A7%B0%E6%80%A7%E4%B8%8E%E5%8D%95%E5%8F%98%E9%87%8F%E8%A7%82%E6%B5%8B"><span class="toc-number">6.4.</span> <span class="toc-text">4. 对称性伏笔：$\mathbb{Z}_2$ 旋转对称性与单变量观测</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/" title="01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔">01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔</a><time datetime="2026-12-15T13:00:00.000Z" title="Created 2026-12-15 21:00:00">2026-12-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/" title="04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</a><time datetime="2026-12-15T09:25:00.000Z" title="Created 2026-12-15 17:25:00">2026-12-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/14/MIT18.065/03_Singular_Value_Decomposition_and_Polar_Decomposition/" title="03. 奇异值分解（SVD）、几何直观与极分解">03. 奇异值分解（SVD）、几何直观与极分解</a><time datetime="2026-12-14T11:55:00.000Z" title="Created 2026-12-14 19:55:00">2026-12-14</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/14/MIT18.065/02_Eigenvalues_Spectral_Theorem_and_Positive_Definite/" title="02. 特征值、谱定理与正定矩阵">02. 特征值、谱定理与正定矩阵</a><time datetime="2026-12-14T10:06:00.000Z" title="Created 2026-12-14 18:06:00">2026-12-14</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/11/MIT18.065/01_Column_Space_and_Matrix_Factorization/" title="01. 列空间、CR/CUR 分解与矩阵乘法新视角">01. 列空间、CR/CUR 分解与矩阵乘法新视角</a><time datetime="2026-12-11T12:30:00.000Z" title="Created 2026-12-11 20:30:00">2026-12-11</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By John Doe</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem',
+            'ui/lazy'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          lazyMargin: '200px',
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
