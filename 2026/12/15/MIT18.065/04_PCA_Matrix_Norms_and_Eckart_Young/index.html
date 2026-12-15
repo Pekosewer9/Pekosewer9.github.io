@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理 | Hexo</title><meta name="author" content="John Doe"><meta name="copyright" content="John Doe"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — PCA &amp; Matrix Norms (Gilbert Strang)本讲主线：低秩近似与 Eckart–Young 定理 $\rightarrow$ 三大矩阵范数（$L_2, F">
+<meta property="og:type" content="article">
+<meta property="og:title" content="04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理">
+<meta property="og:url" content="http://example.com/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — PCA &amp; Matrix Norms (Gilbert Strang)本讲主线：低秩近似与 Eckart–Young 定理 $\rightarrow$ 三大矩阵范数（$L_2, F">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/img/butterfly-icon.png">
+<meta property="article:published_time" content="2026-12-15T09:25:00.000Z">
+<meta property="article:modified_time" content="2026-12-15T09:24:55.702Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="MIT 18.065">
+<meta property="article:tag" content="线性代数">
+<meta property="article:tag" content="PCA">
+<meta property="article:tag" content="矩阵范数">
+<meta property="article:tag" content="Eckart-Young定理">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理",
+  "url": "http://example.com/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/",
+  "image": "http://example.com/img/butterfly-icon.png",
+  "datePublished": "2026-12-15T09:25:00.000Z",
+  "dateModified": "2026-12-15T09:24:55.702Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "John Doe",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="http://example.com/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-15T09:25:00.000Z" title="Created 2026-12-15 17:25:00">2026-12-15</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-15T09:24:55.702Z" title="Updated 2026-12-15 17:24:55">2026-12-15</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/MIT-18-065/">MIT 18.065</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p><strong>课程信息</strong>：MIT 18.065 (Spring 2018) <em>Matrix Methods in Data Analysis, Signal Processing, and Machine Learning</em> — PCA &amp; Matrix Norms (Gilbert Strang)<br><strong>本讲主线</strong>：低秩近似与 Eckart–Young 定理 $\rightarrow$ 三大矩阵范数（$L_2, F, \text{Nuclear}$）与正交不变性 $\rightarrow$ Netflix 缺失值补全 $\rightarrow$ PCA 实战与最小二乘法（OLS）的本质区别。</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="一、-低秩近似与-Eckart–Young-定理"><a href="#一、-低秩近似与-Eckart–Young-定理" class="headerlink" title="一、 低秩近似与 Eckart–Young 定理"></a>一、 低秩近似与 Eckart–Young 定理</h2><p>对于任意矩阵 $A \in \mathbb{R}^{m \times n}$（秩为 $r$），其 SVD 可以写成秩-1 矩阵之和：</p>
+<script type="math/tex; mode=display">A = U \Sigma V^T = \sum_{i=1}^{r} \sigma_i u_i v_i^T \qquad (\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r > 0)</script><p>提取前 $k$ 个最大奇异值对应的成分，得到秩为 $k$ 的截断矩阵：</p>
+<script type="math/tex; mode=display">A_k = \sum_{j=1}^{k} \sigma_j u_j v_j^T</script><h3 id="Eckart–Young–Mirsky-定理（最佳低秩逼近）"><a href="#Eckart–Young–Mirsky-定理（最佳低秩逼近）" class="headerlink" title="Eckart–Young–Mirsky 定理（最佳低秩逼近）"></a>Eckart–Young–Mirsky 定理（最佳低秩逼近）</h3><p>在所有秩不超过 $k$ 的矩阵 $B$（$\operatorname{rank}(B) \le k$）中，$A_k$ 是对 $A$ 的<strong>最佳近似</strong>：</p>
+<script type="math/tex; mode=display">\|A - B\| \ge \|A - A_k\|</script><p>这个不等式不仅对某一种衡量方式成立，而是对<strong>三大核心矩阵范数</strong>（$L_2$ 范数、$F$ 范数、核范数）<strong>同时成立</strong>。</p>
+<hr>
+<h2 id="二、-矩阵范数：如何衡量一个矩阵的大小？"><a href="#二、-矩阵范数：如何衡量一个矩阵的大小？" class="headerlink" title="二、 矩阵范数：如何衡量一个矩阵的大小？"></a>二、 矩阵范数：如何衡量一个矩阵的大小？</h2><p>向量范数（$\ell<em>1, \ell_2, \ell</em>\infty$）满足<strong>正定性、齐次性（$|c x| = |c||x|$）和三角不等式（$|x+y| \le |x|+|y|$）</strong>。<br>类比到矩阵上，把矩阵的奇异值排成一个向量 $\sigma = (\sigma<em>1, \sigma_2, \dots, \sigma_r)$，矩阵最重要的三种<strong>酉不变范数（Unitarily Invariant Norms）</strong>正好分别对应奇异值向量的 $\ell</em>\infty, \ell_2, \ell_1$ 范数：</p>
+<div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">矩阵范数</th>
+<th style="text-align:left">公式定义</th>
+<th style="text-align:left">对应的奇异值向量范数</th>
+<th style="text-align:left">几何/物理含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><strong>$L_2$ 范数（谱范数）</strong></td>
+<td style="text-align:left">$\</td>
+<td style="text-align:left">A\</td>
+<td style="text-align:left"><em>2 = \max\limits</em>{\</td>
+<td>x\</td>
+<td>_2=1}\</td>
+<td>Ax\</td>
+<td>_2 = \sigma_1$</td>
+<td>$\ell_\infty(\sigma)$</td>
+<td>矩阵把单位向量<strong>最多能拉长多少倍</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Frobenius 范数（$F$ 范数）</strong></td>
+<td style="text-align:left">$\</td>
+<td style="text-align:left">A\</td>
+<td style="text-align:left"><em>F = \sqrt{\sum</em>{i,j} A<em>{ij}^2} = \sqrt{\sum</em>{i=1}^r \sigma_i^2}$</td>
+<td>$\ell_2(\sigma)$</td>
+<td>矩阵元素的<strong>总能量 / 总方差</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>核范数（Nuclear Norm）</strong></td>
+<td style="text-align:left">$\</td>
+<td style="text-align:left">A\</td>
+<td style="text-align:left"><em>* = \operatorname{trace}(\sqrt{A^T A}) = \sum</em>{i=1}^r \sigma_i$</td>
+<td>$\ell_1(\sigma)$</td>
+<td><strong>矩阵秩 $\operatorname{rank}(A)$ 的最佳凸松弛</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3 id="1-课堂数值示例"><a href="#1-课堂数值示例" class="headerlink" title="1. 课堂数值示例"></a>1. 课堂数值示例</h3><p>令对角矩阵 $A = \begin{bmatrix} 4 &amp; 0 &amp; 0 \ 0 &amp; 3 &amp; 0 \ 0 &amp; 0 &amp; 2 \end{bmatrix}$，取 $k = 2$，其最佳秩-2 近似为 $A_2 = \begin{bmatrix} 4 &amp; 0 &amp; 0 \ 0 &amp; 3 &amp; 0 \ 0 &amp; 0 &amp; 0 \end{bmatrix}$，误差矩阵 $A - A_2 = \operatorname{diag}(0, 0, 2)$。<br>此时三种范数下的误差恰好分别为：</p>
+<script type="math/tex; mode=display">\|A - A_2\|_2 = 2, \qquad \|A - A_2\|_F = 2, \qquad \|A - A_2\|_* = 2</script><h3 id="2-为什么-L-1-核范数能产生稀疏与低秩解？"><a href="#2-为什么-L-1-核范数能产生稀疏与低秩解？" class="headerlink" title="2. 为什么 $L_1$ / 核范数能产生稀疏与低秩解？"></a>2. 为什么 $L_1$ / 核范数能产生稀疏与低秩解？</h3><p>在优化问题中，如果用 <strong>$L_1$ 范数</strong>作为正则项去最小化目标函数，得到的向量往往是<strong>稀疏的</strong>（大量分量为 $0$）。同理，在 Netflix 评分矩阵存在大量缺失值（Missing Data）的竞赛中，人们选择最小化<strong>核范数 $|A|_* = \sum \sigma_i$</strong>：</p>
+<ul>
+<li>核范数本质上就是<strong>对奇异值向量做 $L_1$ 正则</strong>；</li>
+<li>它会把微小的奇异值严格压成 $0$，从而在补全缺失评分的同时，自动恢复出一个由少数“隐藏品味因子（Latent Factors）”主导的<strong>低秩矩阵</strong>。</li>
+</ul>
+<img src="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/matrix_norms_geometry.png" class="" title="三大矩阵范数对比与 L1&#x2F;核范数稀疏几何直观">
+<h3 id="3-正交不变性：正交矩阵不改变奇异值"><a href="#3-正交不变性：正交矩阵不改变奇异值" class="headerlink" title="3. 正交不变性：正交矩阵不改变奇异值"></a>3. 正交不变性：正交矩阵不改变奇异值</h3><p>对于任意正交矩阵 $Q$（$Q^T Q = I$），向量旋转后长度不变：</p>
+<script type="math/tex; mode=display">\|Q v\|_2^2 = (Qv)^T (Qv) = v^T Q^T Q v = v^T v = \|v\|_2^2</script><p>进一步地，对矩阵左乘或右乘任意正交矩阵 $Q_1, Q_2$：<strong>$Q_1 A Q_2$ 与 $A$ 拥有完全相同的奇异值</strong>。因此，上面三种依赖奇异值的矩阵范数（$L_2, F, \text{Nuclear}$）在正交变换下全部保持不变。</p>
+<hr>
+<h2 id="三、-PCA-实战：从身高与年龄数据出发"><a href="#三、-PCA-实战：从身高与年龄数据出发" class="headerlink" title="三、 PCA 实战：从身高与年龄数据出发"></a>三、 PCA 实战：从身高与年龄数据出发</h2><p>假设我们收集了 $N$ 个人的身高与年龄数据，组成 $2 \times N$ 矩阵（每列是一个样本）：</p>
+<script type="math/tex; mode=display">A_0 = \begin{bmatrix} v_1 & v_2 & \cdots & v_N \end{bmatrix}, \qquad v_i = \begin{bmatrix} \text{身高}_i \\ \text{年龄}_i \end{bmatrix} \in \mathbb{R}^2</script><p>目标是寻找身高和年龄之间的线性主方向，标准 PCA 分为三步：</p>
+<h3 id="第-1-步：去均值（中心化）"><a href="#第-1-步：去均值（中心化）" class="headerlink" title="第 1 步：去均值（中心化）"></a>第 1 步：去均值（中心化）</h3><p>计算所有样本的均值向量，从每一列中减去均值，使数据中心落在原点（$\text{mean} = 0$）：</p>
+<script type="math/tex; mode=display">A = A_0 - \begin{bmatrix} \overline{\text{Height}} \\ \overline{\text{Age}} \end{bmatrix} \begin{bmatrix} 1 & 1 & \cdots & 1 \end{bmatrix}</script><h3 id="第-2-步：寻找最佳拟合直线——最小二乘法（OLS）-neq-PCA！"><a href="#第-2-步：寻找最佳拟合直线——最小二乘法（OLS）-neq-PCA！" class="headerlink" title="第 2 步：寻找最佳拟合直线——最小二乘法（OLS）$\neq$ PCA！"></a>第 2 步：寻找最佳拟合直线——最小二乘法（OLS）$\neq$ PCA！</h3><p>在寻找拟合直线时，<strong>最小二乘法（OLS）</strong>与 <strong>PCA</strong> 给出的直线是<strong>不一样的</strong>：</p>
+<ul>
+<li><strong>最小二乘法（正规方程）</strong>：假设横轴无误差，最小化点到直线的<strong>竖直距离</strong>平方和 $\min |b - A_{\text{x}} \hat{x}|_2^2$，导出正规方程：<script type="math/tex; mode=display">A_{\text{x}}^T A_{\text{x}} \hat{x} = A_{\text{x}}^T b</script></li>
+<li><strong>PCA（正交距离）</strong>：所有变量平权，最小化点到直线的<strong>垂直（正交）距离</strong>平方和（等价于最大化投影方差）。第一主成分方向 $u_1$ 对应最大奇异值 $\sigma_1$，而<strong>第二个奇异向量 $u_2$ 必然与 $u_1$ 严格正交（$u_2 \perp u_1$）</strong>。</li>
+</ul>
+<img src="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/pca_vs_least_squares.png" class="" title="中心化数据拟合对比：最小二乘法（OLS）与 PCA">
+<h3 id="第-3-步：构造样本协方差矩阵"><a href="#第-3-步：构造样本协方差矩阵" class="headerlink" title="第 3 步：构造样本协方差矩阵"></a>第 3 步：构造样本协方差矩阵</h3><p>当样本已中心化且按列排布（$A \in \mathbb{R}^{2 \times N}$）时，身高与年龄的样本协方差矩阵直接写为：</p>
+<script type="math/tex; mode=display">S = \operatorname{Cov}(\text{Height}, \text{Age}) = \frac{1}{N - 1} A A^T</script><p>对其做特征分解 $S u_i = \lambda_i u_i$，特征向量 $u_1, u_2$ 正是 $A$ 的左奇异向量（主成分方向），特征值 $\lambda_i = \frac{\sigma_i^2}{N-1}$ 即为数据在该主方向上的样本方差。</p>
+<hr>
+<h2 id="四、-延伸思考（Q-amp-A）"><a href="#四、-延伸思考（Q-amp-A）" class="headerlink" title="四、 延伸思考（Q&amp;A）"></a>四、 延伸思考（Q&amp;A）</h2><h3 id="Q1：SAE（稀疏自编码器）的优化函数用-L1-Norm-还是-L2-Norm-稀疏正则化？为什么不用另一个？"><a href="#Q1：SAE（稀疏自编码器）的优化函数用-L1-Norm-还是-L2-Norm-稀疏正则化？为什么不用另一个？" class="headerlink" title="Q1：SAE（稀疏自编码器）的优化函数用 L1 Norm 还是 L2 Norm + 稀疏正则化？为什么不用另一个？"></a>Q1：SAE（稀疏自编码器）的优化函数用 L1 Norm 还是 L2 Norm + 稀疏正则化？为什么不用另一个？</h3><p>标准 SAE 的损失函数为：</p>
+<script type="math/tex; mode=display">\mathcal{L}(x) = \underbrace{\|x - \hat{x}\|_2^2}_{\text{重建误差：用 } L_2} + \underbrace{\lambda \|z\|_1}_{\text{稀疏惩罚：用 } L_1}</script><ul>
+<li><strong>稀疏惩罚必须用 $L_1$ 而不用 $L_2$</strong>：对 $z_i &gt; 0$，$L_1$ 的梯度是常数 $\lambda$，无论 $z_i$ 多小都能把它“推到严格的 $0$”（几何上对应 $L_1$ 菱形的尖角）；而 $L_2$ 的梯度是 $2\lambda z_i$，越靠近 $0$ 推力越小，且平方惩罚会迫使模型把能量平摊给大量小激活值，反而导致<strong>稠密化</strong>。</li>
+<li><strong>重建误差用 $L_2$ 而不用 $L_1$</strong>：$L_2$ 处处光滑可导，适合精细还原连续激活向量。</li>
+<li><strong>现代改进</strong>：为了克服 $L_1$ 压低有效特征幅度的 Shrinkage 偏差，OpenAI/DeepMind 后续提出了直接近似 $L_0$ 的 <strong>TopK SAE</strong> 与 <strong>JumpReLU SAE</strong>。</li>
+</ul>
+<h3 id="Q2：矩阵的-L-2-Norm-和-F-Norm-有什么区别？"><a href="#Q2：矩阵的-L-2-Norm-和-F-Norm-有什么区别？" class="headerlink" title="Q2：矩阵的 $L_2$ Norm 和 $F$ Norm 有什么区别？"></a>Q2：矩阵的 $L_2$ Norm 和 $F$ Norm 有什么区别？</h3><ul>
+<li><strong>$|A|_2 = \sigma_1$（谱范数）</strong>：只看<strong>最大奇异值</strong>，表示矩阵对单位向量的最大放大倍数（用于条件数 $\kappa(A)=\sigma_1/\sigma_r$、GAN 谱归一化控制 Lipschitz 常数）。例如 $|I_n|_2 = 1$。</li>
+<li><strong>$|A|_F = \sqrt{\sum \sigma_i^2}$</strong>：看<strong>所有奇异值的平方和开方</strong>，等于所有元素平方和开方，衡量矩阵的总能量（用于 Weight Decay、PCA 重建误差）。例如 $|I_n|_F = \sqrt{n}$。</li>
+<li>两者满足 $|A|_2 \le |A|_F \le \sqrt{r}|A|_2$，仅当 $\operatorname{rank}(A) \le 1$ 时相等。</li>
+</ul>
+<h3 id="Q3：在-Netflix-用户打分的稀疏矩阵中，奇异值到底指的是什么？"><a href="#Q3：在-Netflix-用户打分的稀疏矩阵中，奇异值到底指的是什么？" class="headerlink" title="Q3：在 Netflix 用户打分的稀疏矩阵中，奇异值到底指的是什么？"></a>Q3：在 Netflix 用户打分的稀疏矩阵中，奇异值到底指的是什么？</h3><p>在评分矩阵 $R = \sum_{k=1}^r \sigma_k u_k v_k^T$ 中，每个 $k$ 对应一个“隐藏品味维度”（如科幻偏好、大众口碑）：$v_k$ 和 $u_k$ 分别是电影与用户在该维度上的<strong>单位方向向量</strong>，而所有的<strong>重要性量级全集中在 $\sigma_k$ 上</strong>。  </p>
+<ul>
+<li>$\sigma_k^2$ 代表第 $k$ 个品味维度贡献了多少评分矩阵的总能量（方差），$\frac{\sigma_k^2}{\sum \sigma_i^2}$ 是它对打分差异的解释占比；</li>
+<li>前几个大 $\sigma_k$ 捕捉群体共性规律，长尾小 $\sigma_k$ 多为噪声，截断即可去噪并补全缺失打分（实际工程中通过只在已打分格子上做带正则的矩阵补全来避免未看电影被填 $0$）。</li>
+</ul>
+<h3 id="Q4：Eckart–Young（埃尔卡-杨）定理好证明吗？"><a href="#Q4：Eckart–Young（埃尔卡-杨）定理好证明吗？" class="headerlink" title="Q4：Eckart–Young（埃尔卡-杨）定理好证明吗？"></a>Q4：Eckart–Young（埃尔卡-杨）定理好证明吗？</h3><p><strong>非常优雅且好证。</strong> 以 $L_2$ 范数版本为例，只需 4 步：</p>
+<ol>
+<li>取 $B = A<em>k$，易知 $|A - A_k|_2 = \sigma</em>{k+1}$。</li>
+<li>对任意 $\operatorname{rank}(B) \le k$，$\dim N(B) \ge n - k$；而前 $k+1$ 个右奇异向量张成的空间 $V<em>{k+1}$ 维数为 $k+1$。两者维数之和 $\ge n+1 &gt; n$，故交集必存在单位向量 $x$ 同时满足 $Bx = 0$ 与 $x = \sum</em>{i=1}^{k+1} c_i v_i$（$\sum c_i^2 = 1$）。</li>
+<li>由勾股定理得 $|(A-B)x|<em>2^2 = |Ax|_2^2 = \sum</em>{i=1}^{k+1} c<em>i^2 \sigma_i^2 \ge \sigma</em>{k+1}^2 \sum<em>{i=1}^{k+1} c_i^2 = \sigma</em>{k+1}^2$。</li>
+<li>故 $|A-B|<em>2 \ge |(A-B)x|_2 \ge \sigma</em>{k+1} = |A - A<em>k|_2$。将 $V</em>{k+1}$ 推广至 $V<em>{k+i}$ 并结合奇异值极小极大定理可得 $\sigma_i(A-B) \ge \sigma</em>{k+i}(A)$，平方求和即证毕 $F$ 范数版本。</li>
+</ol>
+<h3 id="Q5：主成分（PCA）是怎么推出正规方程的？"><a href="#Q5：主成分（PCA）是怎么推出正规方程的？" class="headerlink" title="Q5：主成分（PCA）是怎么推出正规方程的？"></a>Q5：主成分（PCA）是怎么推出正规方程的？</h3><p>把第一主成分看作最佳秩-1 逼近 $\min_{c,u} |X - cu^T|_F^2$（$|u|_2 = 1$），分别对两侧列<strong>最小二乘正规方程</strong>：</p>
+<ol>
+<li>固定 $u$，对 $c$ 列正规方程得 $c = X u$；</li>
+<li>固定 $c$，对 $u$ 列正规方程得 $(c^T c)u = X^T c$；</li>
+<li>两式联立消去 $c$，直接得到 <strong>PCA 核心特征方程</strong>：$(X^T X) u = \lambda u$（其中 $\lambda = |c|_2^2$）。<br><em>(若用最大化投影方差 $\max u^T (X^T X) u$ 配合拉格朗日乘数法求导，同样直接导出 $(X^T X)u = \lambda u$。)</em></li>
+</ol>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="http://example.com">John Doe</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="http://example.com/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/">http://example.com/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/MIT-18-065/">MIT 18.065</a><a class="post-meta__tags" href="/tags/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/">线性代数</a><a class="post-meta__tags" href="/tags/PCA/">PCA</a><a class="post-meta__tags" href="/tags/%E7%9F%A9%E9%98%B5%E8%8C%83%E6%95%B0/">矩阵范数</a><a class="post-meta__tags" href="/tags/Eckart-Young%E5%AE%9A%E7%90%86/">Eckart-Young定理</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/14/MIT18.065/03_Singular_Value_Decomposition_and_Polar_Decomposition/" title="03. 奇异值分解（SVD）、几何直观与极分解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">03. 奇异值分解（SVD）、几何直观与极分解</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — SVD (Gilbert Strang)本讲主线：正交基到正交基的映射 $\rightarrow$ $A^T A$ 与 $AA^T$ 的构造及求解陷阱 $\rightarrow$ SVD 四步几何变换 $\rightarrow$ 极分解（Polar Decomposition）与主成分低秩逼近。    一、 SVD 的核心目标：把正交基映射到正交基对于任意实矩阵 $A \in \mathbb{R}^{m \times n}$（设秩为 $r$），奇异值分解（Singular Value Decomposition, SVD）将 $A$ 写为： A = U \Sigma V^T其中：  $V \in \mathbb{R}^{n \times n}$：正交矩阵，列向量 $v_1, \dots, v_n$ 为右奇异向量（输入空间 $\mathbb{R}^n$ 的标准正交基）。 $...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>Related Articles</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/14/MIT18.065/03_Singular_Value_Decomposition_and_Polar_Decomposition/" title="03. 奇异值分解（SVD）、几何直观与极分解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-14</div><div class="info-item-2">03. 奇异值分解（SVD）、几何直观与极分解</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — SVD (Gilbert Strang)本讲主线：正交基到正交基的映射 $\rightarrow$ $A^T A$ 与 $AA^T$ 的构造及求解陷阱 $\rightarrow$ SVD 四步几何变换 $\rightarrow$ 极分解（Polar Decomposition）与主成分低秩逼近。    一、 SVD 的核心目标：把正交基映射到正交基对于任意实矩阵 $A \in \mathbb{R}^{m \times n}$（设秩为 $r$），奇异值分解（Singular Value Decomposition, SVD）将 $A$ 写为： A = U \Sigma V^T其中：  $V \in \mathbb{R}^{n \times n}$：正交矩阵，列向量 $v_1, \dots, v_n$ 为右奇异向量（输入空间 $\mathbb{R}^n$ 的标准正交基）。 $...</div></div></div></a><a class="pagination-related" href="/2026/12/11/MIT18.065/01_Column_Space_and_Matrix_Factorization/" title="01. 列空间、CR&#x2F;CUR 分解与矩阵乘法新视角"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">01. 列空间、CR&#x2F;CUR 分解与矩阵乘法新视角</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Lecture 1 (Gilbert Strang)本讲主线：列空间 $C(A)$ 与秩 $\rightarrow$ $A = CR$ 分解与“行秩 = 列秩” $\rightarrow$ 随机取样与 $CUR$ 分解 $\rightarrow$ 矩阵乘法 $AB$ 的外积视角。   一、 线性方程组与二次优化的等价视角在优化与机器学习中，求解线性方程组常对应一个二次函数最小化问题： Ax = b \iff \min_{x} f(x) = \frac{1}{2}x^T A x - x^T b 补充条件（易错点）：该等价关系严格成立的前提是 $A$ 为对称正定矩阵（SPD）（即 $A^T = A$ 且对任意 $x \ne 0$ 有 $x^T A x &gt; 0$）。对 $f(x)$ 求梯度得 $\nabla f(x) = \frac{1}{2}(A + A^T)x - b...</div></div></div></a><a class="pagination-related" href="/2026/12/14/MIT18.065/02_Eigenvalues_Spectral_Theorem_and_Positive_Definite/" title="02. 特征值、谱定理与正定矩阵"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-14</div><div class="info-item-2">02. 特征值、谱定理与正定矩阵</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Gilbert Strang本讲主线：特征值与动力系统 $\rightarrow$ 相似变换与对称/反对称矩阵 $\rightarrow$ 对角化与谱定理 $\rightarrow$ 正定矩阵与能量曲面。    一、 矩阵乘法、特征值与演化方程1. 列乘行视角与 $A = LU$矩阵乘法不仅可以看作“行乘列”，也可以看作列向量与行向量的外积（秩 1 矩阵）之和：  \begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \begin{bmatrix} 2 & 3 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} \begin{bmatrix} 0 & -5 \end{bmatrix}形如 $aa^T$ 的外...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">John Doe</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">54</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">75</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81-%E4%BD%8E%E7%A7%A9%E8%BF%91%E4%BC%BC%E4%B8%8E-Eckart%E2%80%93Young-%E5%AE%9A%E7%90%86"><span class="toc-number">1.</span> <span class="toc-text">一、 低秩近似与 Eckart–Young 定理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Eckart%E2%80%93Young%E2%80%93Mirsky-%E5%AE%9A%E7%90%86%EF%BC%88%E6%9C%80%E4%BD%B3%E4%BD%8E%E7%A7%A9%E9%80%BC%E8%BF%91%EF%BC%89"><span class="toc-number">1.1.</span> <span class="toc-text">Eckart–Young–Mirsky 定理（最佳低秩逼近）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81-%E7%9F%A9%E9%98%B5%E8%8C%83%E6%95%B0%EF%BC%9A%E5%A6%82%E4%BD%95%E8%A1%A1%E9%87%8F%E4%B8%80%E4%B8%AA%E7%9F%A9%E9%98%B5%E7%9A%84%E5%A4%A7%E5%B0%8F%EF%BC%9F"><span class="toc-number">2.</span> <span class="toc-text">二、 矩阵范数：如何衡量一个矩阵的大小？</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E8%AF%BE%E5%A0%82%E6%95%B0%E5%80%BC%E7%A4%BA%E4%BE%8B"><span class="toc-number">2.1.</span> <span class="toc-text">1. 课堂数值示例</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E4%B8%BA%E4%BB%80%E4%B9%88-L-1-%E6%A0%B8%E8%8C%83%E6%95%B0%E8%83%BD%E4%BA%A7%E7%94%9F%E7%A8%80%E7%96%8F%E4%B8%8E%E4%BD%8E%E7%A7%A9%E8%A7%A3%EF%BC%9F"><span class="toc-number">2.2.</span> <span class="toc-text">2. 为什么 $L_1$ &#x2F; 核范数能产生稀疏与低秩解？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E6%AD%A3%E4%BA%A4%E4%B8%8D%E5%8F%98%E6%80%A7%EF%BC%9A%E6%AD%A3%E4%BA%A4%E7%9F%A9%E9%98%B5%E4%B8%8D%E6%94%B9%E5%8F%98%E5%A5%87%E5%BC%82%E5%80%BC"><span class="toc-number">2.3.</span> <span class="toc-text">3. 正交不变性：正交矩阵不改变奇异值</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81-PCA-%E5%AE%9E%E6%88%98%EF%BC%9A%E4%BB%8E%E8%BA%AB%E9%AB%98%E4%B8%8E%E5%B9%B4%E9%BE%84%E6%95%B0%E6%8D%AE%E5%87%BA%E5%8F%91"><span class="toc-number">3.</span> <span class="toc-text">三、 PCA 实战：从身高与年龄数据出发</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-1-%E6%AD%A5%EF%BC%9A%E5%8E%BB%E5%9D%87%E5%80%BC%EF%BC%88%E4%B8%AD%E5%BF%83%E5%8C%96%EF%BC%89"><span class="toc-number">3.1.</span> <span class="toc-text">第 1 步：去均值（中心化）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-2-%E6%AD%A5%EF%BC%9A%E5%AF%BB%E6%89%BE%E6%9C%80%E4%BD%B3%E6%8B%9F%E5%90%88%E7%9B%B4%E7%BA%BF%E2%80%94%E2%80%94%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%E6%B3%95%EF%BC%88OLS%EF%BC%89-neq-PCA%EF%BC%81"><span class="toc-number">3.2.</span> <span class="toc-text">第 2 步：寻找最佳拟合直线——最小二乘法（OLS）$\neq$ PCA！</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%AC-3-%E6%AD%A5%EF%BC%9A%E6%9E%84%E9%80%A0%E6%A0%B7%E6%9C%AC%E5%8D%8F%E6%96%B9%E5%B7%AE%E7%9F%A9%E9%98%B5"><span class="toc-number">3.3.</span> <span class="toc-text">第 3 步：构造样本协方差矩阵</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81-%E5%BB%B6%E4%BC%B8%E6%80%9D%E8%80%83%EF%BC%88Q-amp-A%EF%BC%89"><span class="toc-number">4.</span> <span class="toc-text">四、 延伸思考（Q&amp;A）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Q1%EF%BC%9ASAE%EF%BC%88%E7%A8%80%E7%96%8F%E8%87%AA%E7%BC%96%E7%A0%81%E5%99%A8%EF%BC%89%E7%9A%84%E4%BC%98%E5%8C%96%E5%87%BD%E6%95%B0%E7%94%A8-L1-Norm-%E8%BF%98%E6%98%AF-L2-Norm-%E7%A8%80%E7%96%8F%E6%AD%A3%E5%88%99%E5%8C%96%EF%BC%9F%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E7%94%A8%E5%8F%A6%E4%B8%80%E4%B8%AA%EF%BC%9F"><span class="toc-number">4.1.</span> <span class="toc-text">Q1：SAE（稀疏自编码器）的优化函数用 L1 Norm 还是 L2 Norm + 稀疏正则化？为什么不用另一个？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q2%EF%BC%9A%E7%9F%A9%E9%98%B5%E7%9A%84-L-2-Norm-%E5%92%8C-F-Norm-%E6%9C%89%E4%BB%80%E4%B9%88%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="toc-number">4.2.</span> <span class="toc-text">Q2：矩阵的 $L_2$ Norm 和 $F$ Norm 有什么区别？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q3%EF%BC%9A%E5%9C%A8-Netflix-%E7%94%A8%E6%88%B7%E6%89%93%E5%88%86%E7%9A%84%E7%A8%80%E7%96%8F%E7%9F%A9%E9%98%B5%E4%B8%AD%EF%BC%8C%E5%A5%87%E5%BC%82%E5%80%BC%E5%88%B0%E5%BA%95%E6%8C%87%E7%9A%84%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">4.3.</span> <span class="toc-text">Q3：在 Netflix 用户打分的稀疏矩阵中，奇异值到底指的是什么？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q4%EF%BC%9AEckart%E2%80%93Young%EF%BC%88%E5%9F%83%E5%B0%94%E5%8D%A1-%E6%9D%A8%EF%BC%89%E5%AE%9A%E7%90%86%E5%A5%BD%E8%AF%81%E6%98%8E%E5%90%97%EF%BC%9F"><span class="toc-number">4.4.</span> <span class="toc-text">Q4：Eckart–Young（埃尔卡-杨）定理好证明吗？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Q5%EF%BC%9A%E4%B8%BB%E6%88%90%E5%88%86%EF%BC%88PCA%EF%BC%89%E6%98%AF%E6%80%8E%E4%B9%88%E6%8E%A8%E5%87%BA%E6%AD%A3%E8%A7%84%E6%96%B9%E7%A8%8B%E7%9A%84%EF%BC%9F"><span class="toc-number">4.5.</span> <span class="toc-text">Q5：主成分（PCA）是怎么推出正规方程的？</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/" title="04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</a><time datetime="2026-12-15T09:25:00.000Z" title="Created 2026-12-15 17:25:00">2026-12-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/14/MIT18.065/03_Singular_Value_Decomposition_and_Polar_Decomposition/" title="03. 奇异值分解（SVD）、几何直观与极分解">03. 奇异值分解（SVD）、几何直观与极分解</a><time datetime="2026-12-14T11:55:00.000Z" title="Created 2026-12-14 19:55:00">2026-12-14</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/14/MIT18.065/02_Eigenvalues_Spectral_Theorem_and_Positive_Definite/" title="02. 特征值、谱定理与正定矩阵">02. 特征值、谱定理与正定矩阵</a><time datetime="2026-12-14T10:06:00.000Z" title="Created 2026-12-14 18:06:00">2026-12-14</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/11/MIT18.065/01_Column_Space_and_Matrix_Factorization/" title="01. 列空间、CR/CUR 分解与矩阵乘法新视角">01. 列空间、CR/CUR 分解与矩阵乘法新视角</a><time datetime="2026-12-11T12:30:00.000Z" title="Created 2026-12-11 20:30:00">2026-12-11</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/10/16/paper/Blip_2/" title="BLIP-2"><img src="/2026/10/16/paper/Blip_2/cover.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="BLIP-2"/></a><div class="content"><a class="title" href="/2026/10/16/paper/Blip_2/" title="BLIP-2">BLIP-2</a><time datetime="2026-10-16T05:44:12.000Z" title="Created 2026-10-16 13:44:12">2026-10-16</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By John Doe</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem',
+            'ui/lazy'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          lazyMargin: '200px',
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
