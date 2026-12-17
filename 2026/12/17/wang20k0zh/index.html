@@ -1,0 +1,383 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020） | Hexo</title><meta name="author" content="John Doe"><meta name="copyright" content="John Doe"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="论文信息：Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere (Tongzhou Wang &amp; Phillip Isola, ICML 2020)核心主线：单位 $\ell\sb{2}$ 范数与超球面几何 $\rightarrow$ In">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）">
+<meta property="og:url" content="http://example.com/2026/12/17/wang20k0zh/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="论文信息：Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere (Tongzhou Wang &amp; Phillip Isola, ICML 2020)核心主线：单位 $\ell\sb{2}$ 范数与超球面几何 $\rightarrow$ In">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/img/butterfly-icon.png">
+<meta property="article:published_time" content="2026-12-17T05:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-17T07:57:17.100Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="paper">
+<meta property="article:tag" content="对比学习">
+<meta property="article:tag" content="表征学习">
+<meta property="article:tag" content="InfoNCE">
+<meta property="article:tag" content="超球面">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/img/butterfly-icon.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "从超球面上的对齐性与均匀性理解对比表征学习（Wang & Isola, ICML 2020）",
+  "url": "http://example.com/2026/12/17/wang20k0zh/",
+  "image": "http://example.com/img/butterfly-icon.png",
+  "datePublished": "2026-12-17T05:20:00.000Z",
+  "dateModified": "2026-12-17T07:57:17.100Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "John Doe",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="http://example.com/2026/12/17/wang20k0zh/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '从超球面上的对齐性与均匀性理解对比表征学习（Wang & Isola, ICML 2020）',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-17T05:20:00.000Z" title="Created 2026-12-17 13:20:00">2026-12-17</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-17T07:57:17.100Z" title="Updated 2026-12-17 15:57:17">2026-12-17</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/Paper-Reading/">Paper Reading</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p><strong>论文信息</strong>：<em>Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere</em> (Tongzhou Wang &amp; Phillip Isola, ICML 2020)<br><strong>核心主线</strong>：单位 $\ell\sb{2}$ 范数与超球面几何 $\rightarrow$ InfoMax / 互信息解释的局限 $\rightarrow$ 对比损失的渐近分解（对齐性 + 均匀性）$\rightarrow$ 直接优化 $\mathcal{L}\sb{\text{align}} + \lambda \mathcal{L}\sb{\text{uniform}}$ 的实验验证。</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="一、-引言"><a href="#一、-引言" class="headerlink" title="一、 引言"></a>一、 引言</h2><ul>
+<li><strong>单位 $\ell\sb{2}$ 范数约束</strong>：把编码器输出的特征向量 $z = f(x) \in \mathbb{R}^m$ 做 $\ell\sb{2}$ 归一化，使其模长恒为 $1$：</li>
+</ul>
+<script type="math/tex; mode=display">\hat{z} = \frac{z}{\|z\|_2}, \qquad \|z\|_2 = \sqrt{\sum_{i=1}^{m} z_i^2}</script><p>这样学到的所有表征向量都会严格落在半径为 $1$ 的单位超球面 $\mathcal{S}^{m-1} = \lbrace z \in \mathbb{R}^m : \Vert z \Vert\sb{2} = 1 \rbrace$ 上。</p>
+<ul>
+<li><p><strong>超球面上的线性可分优势</strong>：在球面上，可以简单用一个超平面就分开足够聚集的特征。<br><strong>在超球面上，如果各类别的特征充分聚集，形成球冠（被一个超平面截出的球面区域），它们就可线性分离；一般欧氏空间中的聚集集合并无这一保证。</strong></p>
+</li>
+<li><p><strong>论文主题</strong>：作者证明，当负样本数趋于无穷（$M \to \infty$）时，当下流行的对比表征学习损失实际上在直接优化超球面上的两个关键性质——<strong>对齐性（Alignment）</strong>与<strong>均匀性（Uniformity）</strong>。论文进一步提出有理论依据的量化指标，发现它们与下游任务表现高度一致；直接优化这两个指标，表现可以达到甚至超过标准对比学习。</p>
+</li>
+</ul>
+<p><img src="/img/wang20k0zh/hypersphere_alignment_uniformity.svg" alt="超球面上的对齐性与均匀性几何直观"></p>
+<hr>
+<h2 id="二、-Related-Work"><a href="#二、-Related-Work" class="headerlink" title="二、 Related Work"></a>二、 Related Work</h2><h3 id="1-无监督对比表征学习"><a href="#1-无监督对比表征学习" class="headerlink" title="1. 无监督对比表征学习"></a>1. 无监督对比表征学习</h3><ul>
+<li>这里主要指的是<strong>单模态</strong>（如图像、文本）不同数据增强视图（Views）之间的对比学习（如 SimCLR、MoCo 等）。</li>
+<li>原本学术界普遍认为，对比学习之所以好用，是因为它在最大化两个视图之间的<strong>互信息（Mutual Information, MI，即 InfoMax 原则）</strong>，但后续研究发现这一理论存在明显漏洞。</li>
+<li>互信息可以用信息熵来衡量，刻画两个随机变量之间共享的信息量：</li>
+</ul>
+<script type="math/tex; mode=display">I(X; Y) = H(Y) - H(Y \mid X)</script><p>其中 $H(Y)$ 表示原本猜出 $Y$ 的不确定性（难度），$H(Y \mid X)$ 表示知道 $X$ 之后猜出 $Y$ 还剩的不确定性。直观上，互信息<strong>有点像推广到高维非线性空间的相关系数</strong>。</p>
+<h4 id="Q：图片是怎么衡量互信息的？"><a href="#Q：图片是怎么衡量互信息的？" class="headerlink" title="Q：图片是怎么衡量互信息的？"></a>Q：图片是怎么衡量互信息的？</h4><ol>
+<li>先用神经网络把高维图片压缩到低维特征向量 $z\sb{1} = f(x), z\sb{2} = f(y)$；</li>
+<li>但即便在低维特征空间，仍然无法直接算出条件概率分布 $p(y \mid x)$；</li>
+<li>改用互信息的等价密度比写法：</li>
+</ol>
+<script type="math/tex; mode=display">I(X; Y) = \mathbb{E}_{p(x,y)} \left[ \log \frac{p(x, y)}{p(x)p(y)} \right]</script><ol>
+<li>虽然依然算不出 $p(x,y), p(x), p(y)$，但可以通过 <strong>InfoNCE</strong> 损失把“算概率”转化为“做分类/判别游戏”来间接优化；</li>
+<li>具体做法：给模型出一条 $(K + 1)$ 选 $1$ 的选择题——$1$ 个正样本（同图不同增强视图）混在 $K$ 个负样本（其他图片）里；</li>
+<li>用 $\mathcal{L}\sb{\text{InfoNCE}}$ 对相似度打分，在数学上可以严格推导出互信息的变分下界：</li>
+</ol>
+<script type="math/tex; mode=display">I(X; Y) \ge \log(K + 1) - \mathcal{L}_{\text{InfoNCE}}</script><ol>
+<li>因此，降低 $\mathcal{L}\sb{\text{InfoNCE}}$ 就能不断推高不等式右边，从而间接提高正样本对之间的互信息。</li>
+</ol>
+<p><strong>这就是所谓“优化互信息的下界”：上面说明了用 $\mathcal{L}\sb{\text{InfoNCE}}$ 做对比学习能够推高图片视图间的互信息下界。</strong></p>
+<h3 id="2-反例：为什么-InfoMax-解释不通？"><a href="#2-反例：为什么-InfoMax-解释不通？" class="headerlink" title="2. 反例：为什么 InfoMax 解释不通？"></a>2. 反例：为什么 InfoMax 解释不通？</h3><ul>
+<li>按理说，打分器（Critic）表达能力越强，估算出的互信息下界就越紧，越接近真实互信息。</li>
+<li><strong>但 Tschannen et al. (2019) 把简单的点积打分器换成更强的 MLP 来打分，虽然互信息下界更高了，下游模型效果反而变差了。</strong></li>
+<li><strong>原因直观理解</strong>：如果打分器太聪明（是个复杂的 MLP），哪怕编码器偷懒、把特征搞得扭曲杂乱，聪明的打分器也能自己“硬解码”把正负样本分出来；相反，如果打分器很笨（只能算简单点积），编码器就被逼着必须把特征整理得非常规整、线性可分。</li>
+<li><em>Idea</em>：个人觉得如果负样本数 $K$ 增大到极大，但模型性能反而下降（例如引入大量同类别的假负样本），也能从侧面说明“单纯追高互信息下界并不等于更好的表征”。</li>
+</ul>
+<h3 id="3-单位超球面上的表征学习"><a href="#3-单位超球面上的表征学习" class="headerlink" title="3. 单位超球面上的表征学习"></a>3. 单位超球面上的表征学习</h3><ul>
+<li><strong>超球面 VAE（S-VAE）</strong>：将变分自编码器的潜空间从欧氏空间搬到了单位超球面上，后验分布改用球面版高斯分布——<strong>von Mises-Fisher（vMF）分布</strong>；</li>
+<li>先验分布设为<strong>单位超球面上的均匀分布</strong>，从而逼着潜变量均匀分布在球面上，避免传统高斯先验把样本挤在原点附近的问题。</li>
+</ul>
+<h3 id="4-如何在球面上均匀分布"><a href="#4-如何在球面上均匀分布" class="headerlink" title="4. 如何在球面上均匀分布"></a>4. 如何在球面上均匀分布</h3><ul>
+<li>可以借助正则化与势能最小化思想（例如物理中的电子排斥势能、高斯势能核等）。此外，超球面上的最佳堆积问题——在固定点数下让最近的两点尽可能远，通常称为 <strong>Tammes 问题</strong>（Tammes, 1930）——也已有大量数学研究。</li>
+</ul>
+<hr>
+<h2 id="三、-对比学习数学工具"><a href="#三、-对比学习数学工具" class="headerlink" title="三、 对比学习数学工具"></a>三、 对比学习数学工具</h2><p>设数据集分布为 $p\sb{\text{data}}$，正样本对分布为 $p\sb{\text{pos}}(x, y)$，编码器 $f: \mathbb{R}^n \to \mathcal{S}^{m-1}$ 将输入映射至单位超球面。标准的对比损失函数（InfoNCE）定义为：</p>
+<script type="math/tex; mode=display">\mathcal{L}_{\text{contrastive}}(f; \tau, M) \triangleq \mathbb{E}_{\substack{(x, y) \sim p_{\text{pos}} \\ \{x_i^-\}_{i=1}^M \stackrel{\text{i.i.d.}}{\sim} p_{\text{data}}}} \left[ -\log \frac{e^{f(x)^\top f(y)/\tau}}{e^{f(x)^\top f(y)/\tau} + \sum_{i=1}^{M} e^{f(x_i^-)^\top f(y)/\tau}} \right]</script><ul>
+<li><strong>直观含义</strong>：本质上就是正样本相似度 $f(x)^\top f(y)$ 相对于所有负样本相似度之和 $\sum\sb{i=1}^{M} e^{f(x\sb{i}^-)^\top f(y)/\tau}$ 的多分类交叉熵，其中 $\tau &gt; 0$ 是温度控制超参数。</li>
+<li><strong>为什么必须有范数约束</strong>：如果没有单位 $\ell\sb{2}$ 范数约束，只要让 $f(x)$ 的所有维度同比例放大，点积数值就会无限膨胀，Softmax 分布就可以变得任意尖锐，导致训练不稳定甚至作弊降损。</li>
+</ul>
+<hr>
+<h2 id="四、-对比学习的特征分布：对齐性与均匀性"><a href="#四、-对比学习的特征分布：对齐性与均匀性" class="headerlink" title="四、 对比学习的特征分布：对齐性与均匀性"></a>四、 对比学习的特征分布：对齐性与均匀性</h2><p>论文通过令负样本数 $M \to \infty$ 对 $\mathcal{L}\sb{\text{contrastive}}$ 求渐近极限，证明它等价于同时优化以下两个几何性质：</p>
+<ol>
+<li><strong>对齐性（Alignment）</strong>：一个正样本对中的两个样本应映射到相近的特征，因此表征对不需要的噪声因素（裁剪、光照、色彩抖动等）大致保持不变：</li>
+</ol>
+<script type="math/tex; mode=display">\mathcal{L}_{\text{align}}(f; \alpha) \triangleq \mathbb{E}_{(x, y) \sim p_{\text{pos}}} \left[ \|f(x) - f(y)\|_2^\alpha \right], \qquad \alpha > 0</script><ol>
+<li><strong>均匀性（Uniformity）</strong>：特征向量应大致均匀地分布在单位超球面 $\mathcal{S}^{m-1}$ 上，用来最大限度地保留信息（几何上就是让信息铺满整个球面空间，而不是坍缩到少数几个维度）。论文用<strong>高斯势能核</strong>将其量化为：</li>
+</ol>
+<script type="math/tex; mode=display">\mathcal{L}_{\text{uniform}}(f; t) \triangleq \log \mathbb{E}_{x, y \stackrel{\text{i.i.d.}}{\sim} p_{\text{data}}} \left[ e^{-t \|f(x) - f(y)\|_2^2} \right], \qquad t > 0</script><hr>
+<h2 id="五、-实验"><a href="#五、-实验" class="headerlink" title="五、 实验"></a>五、 实验</h2><h3 id="1-CIFAR-10-在单位圆-mathcal-S-1-上的特征分布对比（对应论文图-3）"><a href="#1-CIFAR-10-在单位圆-mathcal-S-1-上的特征分布对比（对应论文图-3）" class="headerlink" title="1. CIFAR-10 在单位圆 $\mathcal{S}^1$ 上的特征分布对比（对应论文图 3）"></a>1. CIFAR-10 在单位圆 $\mathcal{S}^1$ 上的特征分布对比（对应论文图 3）</h3><p>作者将编码器输出维度设为 $m = 2$（即特征落在二维单位圆 $\mathcal{S}^1$ 上），对比了三种情况：</p>
+<ol>
+<li><strong>随机初始化</strong>：特征高度挤在一段极窄的弧上，均匀性很差；</li>
+<li><strong>有监督预测学习</strong>：从头联合训练编码器和线性分类器，使用类别标签计算交叉熵。同类样本被强行压向各自的类别中心，形成多个尖锐的聚集峰，簇间留出大片空白；</li>
+<li><strong>无监督对比学习</strong>：使用 $\tau = 0.5, K = 256$ 的对比损失，特征在圆周上分布得明显更均匀，同时局部仍保持相似样本的邻近性。</li>
+</ol>
+<p><img src="/img/wang20k0zh/cifar10_s1_comparison.svg" alt="论文图 3 复现示意：CIFAR-10 表征在单位圆 S¹ 上的分布对比"></p>
+<ul>
+<li><strong>结论</strong>：直观地说，把各个特征相互推开会让它们大致均匀地分布。<strong>在通用表征学习里，我们正需要这种均匀性</strong>（避免像有监督学习那样为了拟合固定标签而丢弃细粒度信息）。</li>
+<li>上述分析表明，$\mathcal{L}\sb{\text{contrastive}}$ 倾向于得到兼顾对齐性和信息保留的编码器。</li>
+</ul>
+<h3 id="2-直接用-mathcal-L-sb-text-align-lambda-mathcal-L-sb-text-uniform-替换对比损失"><a href="#2-直接用-mathcal-L-sb-text-align-lambda-mathcal-L-sb-text-uniform-替换对比损失" class="headerlink" title="2. 直接用 $\mathcal{L}\sb{\text{align}} + \lambda \mathcal{L}\sb{\text{uniform}}$ 替换对比损失"></a>2. 直接用 $\mathcal{L}\sb{\text{align}} + \lambda \mathcal{L}\sb{\text{uniform}}$ 替换对比损失</h3><p>作者将原来的对比损失 $\mathcal{L}\sb{\text{contrastive}}$（InfoNCE）直接替换为显式的对齐与均匀加权损失：</p>
+<script type="math/tex; mode=display">\mathcal{L} = \mathcal{L}_{\text{align}} + \lambda \mathcal{L}_{\text{uniform}}</script><p>并在四大常用的视觉与语言表征学习基准上，使用卷积神经网络（CNN）与循环神经网络（RNN）编码器进行了系统实验：</p>
+<ul>
+<li><strong>STL-10</strong>（Coates et al., 2011）：对基于 AlexNet 的编码器输出或中间层激活进行分类，使用线性分类器或 $k$ 近邻分类器（$k$-NN）。</li>
+<li><strong>NYU-DEPTH-V2</strong>（Nathan Silberman &amp; Fergus, 2012）：用 CNN 编码器卷积层后的中间激活进行单目深度预测。</li>
+<li><strong>IMAGENET-100</strong>（从 ImageNet 随机选择的 100 个类别）：在线性分类任务中使用 CNN 编码器倒数第二层的激活。</li>
+<li><strong>BOOKCORPUS</strong>（Zhu et al., 2015）：用 RNN 句子编码器输出完成电影评论句子情感倾向（MR，Pang &amp; Lee, 2005）和顾客商品评论情感（CR，Wang &amp; Manning, 2012）任务，两者均采用逻辑回归分类器做二分类。</li>
+</ul>
+<p><img src="/img/wang20k0zh/align_uniform_experiments.svg" alt="核心实验结论：对齐/均匀指标相关性与四大基准直接优化表现"></p>
+<p>整个验证过程分为两步，一环扣一环：</p>
+<ol>
+<li><strong>先当“体检指标”用</strong>：作者先用传统 $\mathcal{L}\sb{\text{contrastive}}$（InfoNCE）配合各种不同超参数训了一大堆模型，然后拿 $\mathcal{L}\sb{\text{align}}$ 和 $\mathcal{L}\sb{\text{uniform}}$ 去给这些模型打分。结果发现：<strong>这两个指标越低的模型，下游分类 / 深度估计等任务表现几乎严格越好（强相关）</strong>。</li>
+<li><strong>再直接当“训练损失”用</strong>：作者干脆彻底换掉 $\mathcal{L}\sb{\text{contrastive}}$，直接优化 $\mathcal{L}\sb{\text{align}} + \lambda \mathcal{L}\sb{\text{uniform}}$，在图像（STL-10、NYU-DEPTH-V2、ImageNet-100）和文本（BookCorpus）数据集上从头训练。</li>
+</ol>
+<ul>
+<li><strong>实验结果</strong>：<strong>直接优化 $\mathcal{L}\sb{\text{align}} + \lambda \mathcal{L}\sb{\text{uniform}}$ 的效果完全追平，甚至在不少任务上略微超过了标准的 InfoNCE。</strong></li>
+</ul>
+<hr>
+<h2 id="六、-Discussion"><a href="#六、-Discussion" class="headerlink" title="六、 Discussion"></a>六、 Discussion</h2><ul>
+<li><strong>单位超球面作为特征空间的优势</strong>：本文的分析基于一个实证观察，即表征往往经过 $\ell\sb{2}$ 归一化。已有工作从流形映射（把数据所在的几何空间映射到另一个几何空间）角度（Liu et al., 2017；Davidson et al., 2018）和计算稳定性角度（Xu &amp; Durrett, 2018；Wang et al., 2017）解释了这样的选择。</li>
+<li>不过，据作者所知，关于“单位超球面为什么是一个好的特征空间”，目前还没有完全严格的理论回答。一个很有潜力的方向是形式化这样一种几何直觉：<strong>在超球面几何中，具有光滑边界的连通集合（球冠）近似线性可分</strong>。线性可分性是最常用的表征质量标准之一，也与<strong>解纠缠（disentanglement，让不同的潜在因素在表征中各自独立地表达）</strong>密切相关（Higgins et al., 2018）。</li>
+</ul>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="http://example.com">John Doe</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="http://example.com/2026/12/17/wang20k0zh/">http://example.com/2026/12/17/wang20k0zh/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/paper/">paper</a><a class="post-meta__tags" href="/tags/%E5%AF%B9%E6%AF%94%E5%AD%A6%E4%B9%A0/">对比学习</a><a class="post-meta__tags" href="/tags/%E8%A1%A8%E5%BE%81%E5%AD%A6%E4%B9%A0/">表征学习</a><a class="post-meta__tags" href="/tags/InfoNCE/">InfoNCE</a><a class="post-meta__tags" href="/tags/%E8%B6%85%E7%90%83%E9%9D%A2/">超球面</a></div><div class="post-share"><div class="social-share" data-image="/img/butterfly-icon.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/16/NonlinearDynamics/03_Lorenz_Observability_and_Quotient_Attractor/" title="03. 全变量可观测性与商空间同胚：x(t)、y(t)、z(t) 重构对比与 A/Z2 严格证明"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">03. 全变量可观测性与商空间同胚：x(t)、y(t)、z(t) 重构对比与 A/Z2 严格证明</div></div><div class="info-2"><div class="info-item-1"> 参考教材与文献：Steven H. Strogatz, Nonlinear Dynamics and Chaos（第 9 章）；R. Gilmore &amp; C. Letellier (2007), The Symmetry of Chaos；C. Letellier &amp; L. A. Aguirre (2002)本文主线：$x(t), y(t), z(t)$ 多组延迟 $\tau$ 全景实验与可观测性排序 $x \succ y \succ z$ $\rightarrow$ $y(t)$ 导数映射雅可比行列式的完整推导 $\rightarrow$ 反函数定理的精确含义与“局部可逆 vs 全局同胚”辨析 $\rightarrow$ 商空间 $A/\mathbb{Z}_2$ 的精确坐标构造、$z(t)$ 在 $A/\mathbb{Z}_2$ 上的同胚严格证明与定量实验验证。    引言：从“能不能还原”走向“还原得有多好”在上一篇笔记中，我们证明了仅凭 $x(t)$ 就能还原三维洛伦兹蝴蝶，而 $z(t)$ 会因 $\mathbb{Z}_2$ 对称性把双翼折叠成一只“独翼...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>Related Articles</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/10/10/paper/clip/" title="CLIP"><img class="cover" src="/2026/10/10/paper/clip/cover.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-10</div><div class="info-item-2">CLIP</div></div><div class="info-2"><div class="info-item-1">预训练: 预测哪个图像对应的标题这一简单的预训练任务  并观察到CLIP的迁移性能是计算量的平滑可预测函数 让自然语言（比如web上图片的描述， 比如html信息） 比众包更有迁移性， 也更容易把图片和语言连接起来， 而且更易训练 选择高效的预训练 基线：连续词袋模型（CBOW）的核心逻辑，就是通过上下文词来预测中心词。也就是用图片的向量预测文本包含了哪些关键词  联合训练一个CNN和一个文本转换器，用transformer预测图像caption的 next token太慢了， 比标准词袋慢了3倍   这两种方法有一个关键的相似之处。它们都试图预测每张图像所附带文本的确切词语。由于图像通常会伴随各种各样的描述、评论和相关文本，这是一项艰巨的任务 我们发现， 对比目标函数回避等效预测目标函数学习更好的表征 我们探索了训练一个系统来解决一个可能更容易的代理任务：预测哪些文本整体与哪些图像配对，而不是预测文本中的具体词语。  CLIP , 用对比学习交叉熵  文本编码器： Transformer:6300 万参数、12 层、512 宽、8 个注意力头, 以[EOS]输出的向量为标准 图...</div></div></div></a><a class="pagination-related" href="/2026/10/14/paper/Blip/" title="BLIP"><img class="cover" src="/2026/10/14/paper/Blip/cover.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-14</div><div class="info-item-2">BLIP</div></div><div class="info-2"><div class="info-item-1"> Q1: CLIP等基于Encoder的模型不太容易直接应用于文本生成任务（例如图像描述） Q2：噪声网络文本，基于网络的文本不匹配不精确  因此BLIP提出了1. MED(多模态Encoder-Deocoder)，该模型联合预训练了[图像文本对比学习][图像文本匹配][图像文本语言建模]2.CapFilt，一种新的数据集引导方式， 用于从噪声图像-文本对中学习 MED分为两个模块：一个图像描述器，用于根据网络图像生成合成图像描述；以及一个过滤器，用于从原始网络文本和合成文本中去除噪声图像描述  架构 我们用ViT作为图像编码器， 将提取出的特征放入一个[CLS]标记中用ViT计算出来更方便 我们提出MED， MED可以运行下面的三个任务中的任意分别对图像和文本进行编码，文本编码器用BERT基于图像的文本编码器， 在文本编码器的每个Transformer模块的(Self-Attention)和(FNN)层之间加一个额外的交叉注意力(CA)层来注入视觉信息。这里的视觉信息是经过ViT视觉处理后的视觉token在CA这一步，Query来自文本，Key和Value来自图像。因此，CA的...</div></div></div></a><a class="pagination-related" href="/2026/10/16/paper/Blip_2/" title="BLIP-2"><img class="cover" src="/2026/10/16/paper/Blip_2/cover.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-16</div><div class="info-item-2">BLIP-2</div></div><div class="info-2"><div class="info-item-1"> Q：BLIP-1中的ITC的文本编码器是预训练过的这我知道， 我的问题是BLIP1中的ITM,LM架构比起原来的文本Transformer多了Cross-Attention层，这是否意味着这两个是从头开始训练的  Ans:不是的， cross-attention随即初始权重，其它层都是可以和自回归LLM的参数继承的  问题:这样子预训练会应用于到所有LLM层，规模太大了  解决：在VLP期间保持现成的预训练模型冻结(图像编码器/文本编码器)   BLIP-2框架概述。我们采用两阶段策略预训练一个轻量级查询Transformer，以弥合模态差异。第一阶段从冻结的图像编码器中引导视觉-语言表征学习。第二阶段从冻结的LLM中引导视觉-语言生成学习，从而实现零样本指导的图像到文本生成 第一段是视觉-语言表征，类似于BLIP的ITM 第二段是视觉-语言生成，类似于LM  我们已经知道了LLM的泛化能力，我们可以冻结LLM的  在端到端的VLQ的中， 我们有几个很好的目标:1.图像文本对比。 2.图像文本匹配 3.掩码语言建模(分别对应ITC,ITM,LM)  Q-Former 左边Tra...</div></div></div></a><a class="pagination-related" href="/2026/09/26/paper/olom3/" title="Olmo 3：全开放语言与思考模型家族"><img class="cover" src="/2026/09/26/paper/olom3/cover.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-26</div><div class="info-item-2">Olmo 3：全开放语言与思考模型家族</div></div><div class="info-2"><div class="info-item-1">   training = pretrain +  posttrain pretrain = pretraining + midtraining + longcontext   pretraing -&gt; 让模型学习通用的语言结构、世界知识和基本逻辑,“Next Token Prediction（预测下一个词）”的自监督方式训练。’  Midtrain 是从通用预训练过渡到特定能力强化/对齐之前的高质量数据继续预训练阶段, 提升数据质量， 学习率衰减  Long Context -&gt; 将训练文本的序列长度拉长， 并配合位置编码(RoPE)的基频调整    post_train into 3 variants(后训练出三个变体)  Olmo 3 Think -&gt; 生成结构化的CoT Olmo 3 Instruct -&gt; 对用户的查询高响应(效率优先) Olmo 3 RL-Zero -&gt; 开源   Base modeldata语料来自CommonCrawl  处理：   去重-&gt; MinHash去重， Jaccard相似度验证 精确去重 -&gt; ...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">John Doe</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">58</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">90</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81-%E5%BC%95%E8%A8%80"><span class="toc-number">1.</span> <span class="toc-text">一、 引言</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81-Related-Work"><span class="toc-number">2.</span> <span class="toc-text">二、 Related Work</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-%E6%97%A0%E7%9B%91%E7%9D%A3%E5%AF%B9%E6%AF%94%E8%A1%A8%E5%BE%81%E5%AD%A6%E4%B9%A0"><span class="toc-number">2.1.</span> <span class="toc-text">1. 无监督对比表征学习</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#Q%EF%BC%9A%E5%9B%BE%E7%89%87%E6%98%AF%E6%80%8E%E4%B9%88%E8%A1%A1%E9%87%8F%E4%BA%92%E4%BF%A1%E6%81%AF%E7%9A%84%EF%BC%9F"><span class="toc-number">2.1.1.</span> <span class="toc-text">Q：图片是怎么衡量互信息的？</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E5%8F%8D%E4%BE%8B%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88-InfoMax-%E8%A7%A3%E9%87%8A%E4%B8%8D%E9%80%9A%EF%BC%9F"><span class="toc-number">2.2.</span> <span class="toc-text">2. 反例：为什么 InfoMax 解释不通？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-%E5%8D%95%E4%BD%8D%E8%B6%85%E7%90%83%E9%9D%A2%E4%B8%8A%E7%9A%84%E8%A1%A8%E5%BE%81%E5%AD%A6%E4%B9%A0"><span class="toc-number">2.3.</span> <span class="toc-text">3. 单位超球面上的表征学习</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-%E5%A6%82%E4%BD%95%E5%9C%A8%E7%90%83%E9%9D%A2%E4%B8%8A%E5%9D%87%E5%8C%80%E5%88%86%E5%B8%83"><span class="toc-number">2.4.</span> <span class="toc-text">4. 如何在球面上均匀分布</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81-%E5%AF%B9%E6%AF%94%E5%AD%A6%E4%B9%A0%E6%95%B0%E5%AD%A6%E5%B7%A5%E5%85%B7"><span class="toc-number">3.</span> <span class="toc-text">三、 对比学习数学工具</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81-%E5%AF%B9%E6%AF%94%E5%AD%A6%E4%B9%A0%E7%9A%84%E7%89%B9%E5%BE%81%E5%88%86%E5%B8%83%EF%BC%9A%E5%AF%B9%E9%BD%90%E6%80%A7%E4%B8%8E%E5%9D%87%E5%8C%80%E6%80%A7"><span class="toc-number">4.</span> <span class="toc-text">四、 对比学习的特征分布：对齐性与均匀性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81-%E5%AE%9E%E9%AA%8C"><span class="toc-number">5.</span> <span class="toc-text">五、 实验</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-CIFAR-10-%E5%9C%A8%E5%8D%95%E4%BD%8D%E5%9C%86-mathcal-S-1-%E4%B8%8A%E7%9A%84%E7%89%B9%E5%BE%81%E5%88%86%E5%B8%83%E5%AF%B9%E6%AF%94%EF%BC%88%E5%AF%B9%E5%BA%94%E8%AE%BA%E6%96%87%E5%9B%BE-3%EF%BC%89"><span class="toc-number">5.1.</span> <span class="toc-text">1. CIFAR-10 在单位圆 $\mathcal{S}^1$ 上的特征分布对比（对应论文图 3）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-%E7%9B%B4%E6%8E%A5%E7%94%A8-mathcal-L-sb-text-align-lambda-mathcal-L-sb-text-uniform-%E6%9B%BF%E6%8D%A2%E5%AF%B9%E6%AF%94%E6%8D%9F%E5%A4%B1"><span class="toc-number">5.2.</span> <span class="toc-text">2. 直接用 $\mathcal{L}\sb{\text{align}} + \lambda \mathcal{L}\sb{\text{uniform}}$ 替换对比损失</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%AD%E3%80%81-Discussion"><span class="toc-number">6.</span> <span class="toc-text">六、 Discussion</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/17/wang20k0zh/" title="从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）">从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）</a><time datetime="2026-12-17T05:20:00.000Z" title="Created 2026-12-17 13:20:00">2026-12-17</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/NonlinearDynamics/03_Lorenz_Observability_and_Quotient_Attractor/" title="03. 全变量可观测性与商空间同胚：x(t)、y(t)、z(t) 重构对比与 A/Z2 严格证明">03. 全变量可观测性与商空间同胚：x(t)、y(t)、z(t) 重构对比与 A/Z2 严格证明</a><time datetime="2026-12-16T08:15:00.000Z" title="Created 2026-12-16 16:15:00">2026-12-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/NonlinearDynamics/02_Lorenz_Takens_Reconstruction_and_Symmetry_Folding/" title="02. 只看一维数据能还原“蝴蝶”吗？洛伦兹系统的 Takens 延迟重构与 Z2 对称性折叠">02. 只看一维数据能还原“蝴蝶”吗？洛伦兹系统的 Takens 延迟重构与 Z2 对称性折叠</a><time datetime="2026-12-16T03:30:00.000Z" title="Created 2026-12-16 11:30:00">2026-12-16</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/NonlinearDynamics/01_Lorenz_Hopf_Bifurcation_and_Strange_Attractor/" title="01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔">01. 从不动点到奇异吸引子：洛伦兹系统的三维降维与亚临界 Hopf 分岔</a><time datetime="2026-12-15T13:00:00.000Z" title="Created 2026-12-15 21:00:00">2026-12-15</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/" title="04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</a><time datetime="2026-12-15T09:25:00.000Z" title="Created 2026-12-15 17:25:00">2026-12-15</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By John Doe</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem',
+            'ui/lazy'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          lazyMargin: '200px',
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
