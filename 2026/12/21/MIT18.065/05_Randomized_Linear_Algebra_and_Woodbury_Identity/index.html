@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>05. 随机线性代数、低秩求逆与 Woodbury 恒等式 | Hexo</title><meta name="author" content="John Doe"><meta name="copyright" content="John Doe"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Randomized Linear Algebra &amp; Low-Rank Matrix Inverse (Gilbert Strang)本讲主线：随机矩阵乘法与最优重要性采样 $\">
+<meta property="og:type" content="article">
+<meta property="og:title" content="05. 随机线性代数、低秩求逆与 Woodbury 恒等式">
+<meta property="og:url" content="http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Randomized Linear Algebra &amp; Low-Rank Matrix Inverse (Gilbert Strang)本讲主线：随机矩阵乘法与最优重要性采样 $\">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg">
+<meta property="article:published_time" content="2026-12-21T12:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-21T12:28:28.714Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="MIT 18.065">
+<meta property="article:tag" content="线性代数">
+<meta property="article:tag" content="随机线性代数">
+<meta property="article:tag" content="Sherman-Morrison">
+<meta property="article:tag" content="Woodbury公式">
+<meta property="article:tag" content="递推最小二乘">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "05. 随机线性代数、低秩求逆与 Woodbury 恒等式",
+  "url": "http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/",
+  "image": "http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg",
+  "datePublished": "2026-12-21T12:20:00.000Z",
+  "dateModified": "2026-12-21T12:28:28.714Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "John Doe",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '05. 随机线性代数、低秩求逆与 Woodbury 恒等式',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">05. 随机线性代数、低秩求逆与 Woodbury 恒等式</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">05. 随机线性代数、低秩求逆与 Woodbury 恒等式</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-21T12:20:00.000Z" title="Created 2026-12-21 20:20:00">2026-12-21</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-21T12:28:28.714Z" title="Updated 2026-12-21 20:28:28">2026-12-21</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/MIT-18-065/">MIT 18.065</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p><strong>课程信息</strong>：MIT 18.065 (Spring 2018) <em>Matrix Methods in Data Analysis, Signal Processing, and Machine Learning</em> — Randomized Linear Algebra &amp; Low-Rank Matrix Inverse (Gilbert Strang)<br><strong>本讲主线</strong>：随机矩阵乘法与最优重要性采样 $\rightarrow$ 拉格朗日乘数法最小化方差 $\rightarrow$ 秩-1 扰动求逆（Sherman–Morrison）与秩-$k$ 推广（Woodbury 恒等式）$\rightarrow$ 递推最小二乘（RLS）与卡尔曼滤波核心更新。<br><strong>阅读提示</strong>：手写笔记中原本存在偏差或笔误的公式均保留并用 <span style="color:#E67E22; font-weight:600;">橙色字体</span> 标出，同时在旁附上勘误。</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="一、随机线性代数：大规模矩阵乘法的采样近似"><a href="#一、随机线性代数：大规模矩阵乘法的采样近似" class="headerlink" title="一、随机线性代数：大规模矩阵乘法的采样近似"></a>一、随机线性代数：大规模矩阵乘法的采样近似</h2><p>当矩阵 $A \in \mathbb{R}^{m \times n}$ 与 $B \in \mathbb{R}^{n \times p}$ 极其庞大时，直接计算 $AB$ 的 $O(mnp)$ 代价过高。借助<strong>列乘行（秩-1 外积之和）</strong>的视角，可以把矩阵乘法拆成 $n$ 个秩-1 矩阵的累加：</p>
+<script type="math/tex; mode=display">AB = \begin{bmatrix} a_1 & a_2 & \cdots & a_n \end{bmatrix} \begin{bmatrix} b_1^T \\ b_2^T \\ \vdots \\ b_n^T \end{bmatrix} = \sum_{j=1}^n a_j b_j^T</script><blockquote>
+<p>原笔记将 $B$ 的行索引写到了 <span style="color:#E67E22; font-weight:600;">$B_m$</span>（<strong>勘误</strong>：$A$ 的列数与 $B$ 的行数必须一致，均为 $n$，共 $n$ 对列-行外积）。</p>
+</blockquote>
+<h3 id="1-1-直觉例子：为什么不要盲目均匀采样？"><a href="#1-1-直觉例子：为什么不要盲目均匀采样？" class="headerlink" title="1.1 直觉例子：为什么不要盲目均匀采样？"></a>1.1 直觉例子：为什么不要盲目均匀采样？</h3><p>考虑最简单的两项求和 $a + b$（$a, b &gt; 0$）。若均匀采样 $p = [\frac{1}{2}, \frac{1}{2}]$，当 $b \gg a$ 时，抽到 $a$ 几乎浪费了一次采样，估计方差极大。<br>若已知 $b = w a$，将采样概率按元素大小成比例分配：</p>
+<script type="math/tex; mode=display">p = \left[\frac{1}{w+1},\ \frac{w}{w+1}\right]</script><p>此时单次重要性采样估计量 $X$ 在抽到 $a$ 时取 $\frac{a}{p_1} = (w+1)a = a+b$，抽到 $b$ 时取 $\frac{b}{p_2} = \frac{w+1}{w} wa = a+b$——<strong>方差直接降为 $0$！</strong></p>
+<p>由此引出大规模随机线性代数的两大核心思路：</p>
+<ol>
+<li><strong>重要性采样（Importance Sampling）</strong>：先扫描一遍矩阵算出各列/行范数，让范数大的外积项更容易被抽中；</li>
+<li><strong>先随机混合再均匀采样（Random Mixing / SRHT）</strong>：用正交随机变换（如随机 Hadamard 变换）把局部“尖峰”能量均匀打散到所有坐标，再做均匀采样。</li>
+</ol>
+<h3 id="1-2-无偏估计量与期望证明"><a href="#1-2-无偏估计量与期望证明" class="headerlink" title="1.2 无偏估计量与期望证明"></a>1.2 无偏估计量与期望证明</h3><p>设按分布 ${p<em>1, \dots, p_n}$（$\sum</em>{j=1}^n p_j = 1,\ p_j &gt; 0$）独立有放回地采样 $s$ 次，第 $t$ 次抽中索引 $k_t \in {1, \dots, n}$，构造<strong>逆概率加权估计量</strong>：</p>
+<script type="math/tex; mode=display">\widehat{AB} = \frac{1}{s} \sum_{t=1}^s \frac{a_{k_t} b_{k_t}^T}{p_{k_t}}</script><blockquote>
+<p>原笔记写成了 <span style="color:#E67E22; font-weight:600;">$AB<em>{\text{总}} = \sum</em>{j=1}^s p<em>j \left(\frac{a_j b_j^T}{s \cdot p_j}\right) = \sum</em>{j=1}^s \frac{a_j b_j^T}{s}$</span>，以及 <span style="color:#E67E22; font-weight:600;">$\mathbb{E}!\left[\sum \frac{a_j b_j^T}{s}\right] = AB$</span>（<strong>勘误</strong>：这里混淆了“单次抽样的估计量”与“对估计量求期望”。实际采样的估计量里<strong>没有</strong>外面的 $p<em>j$，必须除以 $p</em>{k_t}$ 才能保证无偏；只有在<strong>求期望</strong>时才会乘上 $p_j$ 并对全部 $n$ 项求和，而非只对 $s$ 项求和）。</p>
+</blockquote>
+<p>正确的无偏性验证非常简洁：</p>
+<script type="math/tex; mode=display">\mathbb{E}\big[\widehat{AB}\big] = \frac{1}{s}\sum_{t=1}^s \mathbb{E}\!\left[\frac{a_{k_t} b_{k_t}^T}{p_{k_t}}\right] = \frac{1}{s}\sum_{t=1}^s \left(\sum_{j=1}^n p_j \cdot \frac{a_j b_j^T}{p_j}\right) = \sum_{j=1}^n a_j b_j^T = AB</script><h3 id="1-3-方差推导与拉格朗日乘数法求最优概率-p-j"><a href="#1-3-方差推导与拉格朗日乘数法求最优概率-p-j" class="headerlink" title="1.3 方差推导与拉格朗日乘数法求最优概率 $p_j^*$"></a>1.3 方差推导与拉格朗日乘数法求最优概率 $p_j^*$</h3><p>对于单次采样 $X<em>t = \frac{a</em>{k<em>t} b</em>{k<em>t}^T}{p</em>{k_t}}$，利用秩-1 矩阵的 Frobenius 范数性质 $|a_j b_j^T|_F = |a_j|_2 |b_j^T|_2$，其方差为：</p>
+<script type="math/tex; mode=display">\mathbb{E}\big[\|X_t - AB\|_F^2\big] = \mathbb{E}\big[\|X_t\|_F^2\big] - \|AB\|_F^2 = \sum_{j=1}^n p_j \frac{\|a_j\|_2^2 \|b_j^T\|_2^2}{p_j^2} - \|AB\|_F^2 = \sum_{j=1}^n \frac{\|a_j\|_2^2 \|b_j^T\|_2^2}{p_j} - \|AB\|_F^2</script><p>由于 $s$ 次采样独立同分布，取平均后总期望平方误差缩小为单次的 $\frac{1}{s}$：</p>
+<script type="math/tex; mode=display">\mathbb{E}\big[\|\widehat{AB} - AB\|_F^2\big] = \frac{1}{s}\left(\sum_{j=1}^n \frac{\|a_j\|_2^2 \|b_j^T\|_2^2}{p_j} - \|AB\|_F^2\right)</script><blockquote>
+<p>原笔记在方差推导中写成了 <span style="color:#E67E22; font-weight:600;">$\sum_{j=1}^n p_j \left[\frac{a_j b_j^T}{s}\right]^2 - (AB)^2$</span>（<strong>勘误</strong>：① 漏掉了估计量里除以 $p_j$ 的项；② $\frac{1}{s}$ 不应直接放进单次方差的平方里变成 $\frac{1}{s^2}$，正确逻辑是 $s$ 个独立同分布变量求平均使方差乘以 $\frac{1}{s}$；③ 矩阵误差平方应写为 Frobenius 范数平方 $|\cdot|_F^2$）。</p>
+</blockquote>
+<p>为了最小化方差，只需在约束 $\sum<em>{j=1}^n p_j = 1$ 下最小化 $\sum</em>{j=1}^n \frac{|a_j|_2^2 |b_j^T|_2^2}{p_j}$。构造拉格朗日函数：</p>
+<script type="math/tex; mode=display">L(p_1, \dots, p_n, \lambda) = \sum_{j=1}^n \frac{\|a_j\|_2^2 \|b_j^T\|_2^2}{p_j} + \lambda\left(\sum_{j=1}^n p_j - 1\right)</script><p>对 $p_j$ 求偏导并令其为 $0$：</p>
+<script type="math/tex; mode=display">\frac{\partial L}{\partial p_j} = -\frac{\|a_j\|_2^2 \|b_j^T\|_2^2}{p_j^2} + \lambda = 0 \implies p_j^2 = \frac{\|a_j\|_2^2 \|b_j^T\|_2^2}{\lambda} \implies p_j = \frac{\|a_j\|_2 \|b_j^T\|_2}{\sqrt{\lambda}}</script><blockquote>
+<p>原笔记在构造目标函数时漏写了前面的求和号 $\sum_{j=1}^n$，且开方解出 $p_j$ 时写成了 <span style="color:#E67E22; font-weight:600;">$p_j = \frac{|a_j||b_j^T|}{\lambda}$</span>（<strong>勘误</strong>：对 $p_j^2$ 两边开根号时漏掉了分母上的根号，应为 $\sqrt{\lambda}$）。</p>
+</blockquote>
+<p>代入约束 $\sum<em>{j=1}^n p_j = 1$，立刻解得 $\sqrt{\lambda} = \sum</em>{k=1}^n |a_k|_2 |b_k^T|_2 \triangleq C$，于是得到<strong>全局最小方差的最优采样分布</strong>：</p>
+<script type="math/tex; mode=display">p_j^* = \frac{\|a_j\|_2 \|b_j^T\|_2}{\sum_{k=1}^n \|a_k\|_2 \|b_k^T\|_2}, \qquad \text{最小方差} = \frac{1}{s}\big(C^2 - \|AB\|_F^2\big)</script><blockquote>
+<p><strong>一行秒杀（Cauchy–Schwarz 视角）</strong>：由柯西不等式 $\left(\sum_j \frac{\alpha_j^2}{p_j}\right)\left(\sum_j p_j\right) \ge \left(\sum_j \alpha_j\right)^2$（取 $\alpha_j = |a_j|_2|b_j^T|_2$），等号成立当且仅当 $p_j \propto \alpha_j$，直接给出相同结论！</p>
+</blockquote>
+<img src="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/1.png" class="" title="随机矩阵乘法实验：均匀采样与最优重要性采样的误差对比">
+<hr>
+<h2 id="二、低秩矩阵求逆：Sherman–Morrison-与-Woodbury-恒等式"><a href="#二、低秩矩阵求逆：Sherman–Morrison-与-Woodbury-恒等式" class="headerlink" title="二、低秩矩阵求逆：Sherman–Morrison 与 Woodbury 恒等式"></a>二、低秩矩阵求逆：Sherman–Morrison 与 Woodbury 恒等式</h2><p>在许多实际问题中，我们已经费劲算出了大矩阵 $A^{-1}$，随后 $A$ 仅仅发生了一个<strong>低秩扰动</strong>（例如修改了一行/一列，或者新增了几条观测数据）。如何<strong>不从头重算 $O(n^3)$ 求逆</strong>，直接复用 $A^{-1}$？</p>
+<h3 id="2-1-秩-1-扰动：Sherman–Morrison-公式"><a href="#2-1-秩-1-扰动：Sherman–Morrison-公式" class="headerlink" title="2.1 秩-1 扰动：Sherman–Morrison 公式"></a>2.1 秩-1 扰动：Sherman–Morrison 公式</h3><p>先看最基础的情形——对单位矩阵做秩-1 扰动 $I - uv^T$（$u, v \in \mathbb{R}^n$ 为列向量）：</p>
+<script type="math/tex; mode=display">(I - uv^T)^{-1} = I + \frac{uv^T}{1 - v^T u} \qquad (v^T u \neq 1)</script><p><strong>核心验证技巧</strong>：注意 $v^T u$ 是一个<strong>标量</strong>，因此 $(uv^T)(uv^T) = u(v^T u)v^T = (v^T u)\,uv^T$！直接展开乘积即可验证：</p>
+<script type="math/tex; mode=display">\begin{aligned}
+(I - uv^T)\left(I + \frac{uv^T}{1 - v^T u}\right)
+&= I + \frac{uv^T}{1 - v^T u} - uv^T - \frac{(v^T u)\,uv^T}{1 - v^T u} \\
+&= I + \frac{1 - (1 - v^T u) - v^T u}{1 - v^T u}\,uv^T = I
+\end{aligned}</script><h3 id="2-2-秩-k-推广：Woodbury-恒等式"><a href="#2-2-秩-k-推广：Woodbury-恒等式" class="headerlink" title="2.2 秩-$k$ 推广：Woodbury 恒等式"></a>2.2 秩-$k$ 推广：Woodbury 恒等式</h3><p>若扰动为秩-$k$ 矩阵 $U V^T$（$U, V \in \mathbb{R}^{n \times k}$），只需把标量分母 $(1 - v^T u)$ 升级为 $k \times k$ 矩阵 $(I_k - V^T U)^{-1}$：</p>
+<script type="math/tex; mode=display">(I_n - U V^T)^{-1} = I_n + U\,(I_k - V^T U)^{-1}\,V^T</script><p><strong>直接验证</strong>：</p>
+<script type="math/tex; mode=display">\begin{aligned}
+(I_n - UV^T)\big(I_n + U(I_k - V^T U)^{-1}V^T\big)
+&= I_n - UV^T + (U - U V^T U)(I_k - V^T U)^{-1}V^T \\
+&= I_n - UV^T + U\underbrace{(I_k - V^T U)(I_k - V^T U)^{-1}}_{I_k}V^T = I_n
+\end{aligned}</script><p><strong>核心威力</strong>：当 $k \ll n$ 时，该公式把 <strong>$n \times n$ 大矩阵求逆</strong>转化为了仅需对 <strong>$k \times k$ 小矩阵求逆</strong>，计算复杂度从 $O(n^3)$ 骤降至 $O(n^2 k + k^3)$！</p>
+<img src="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/2.png" class="" title="Woodbury 恒等式矩阵分块降维与计算量对比">
+<h3 id="2-3-一般可逆矩阵-A-的低秩更新"><a href="#2-3-一般可逆矩阵-A-的低秩更新" class="headerlink" title="2.3 一般可逆矩阵 $A$ 的低秩更新"></a>2.3 一般可逆矩阵 $A$ 的低秩更新</h3><p>把 $A \pm UV^T$ 提出因子 $A$，写成 $A(I_n \pm A^{-1}UV^T)$ 后套用上式，立得通用版本：</p>
+<ul>
+<li><strong>秩-1 加号版本</strong>：<script type="math/tex; mode=display">(A + uv^T)^{-1} = A^{-1} - \frac{A^{-1}uv^T A^{-1}}{1 + v^T A^{-1} u} = \left(I - \frac{A^{-1}uv^T}{1 + v^T A^{-1} u}\right) A^{-1}</script></li>
+<li><strong>秩-$k$ 减号版本</strong>：<script type="math/tex; mode=display">(A - UV^T)^{-1} = A^{-1} + A^{-1}U\,(I_k - V^T A^{-1} U)^{-1}\,V^T A^{-1}</script></li>
+</ul>
+<blockquote>
+<p>原笔记在写一般矩阵的秩-$k$ 减号版本时写成了 <span style="color:#E67E22; font-weight:600;">$(A - UV^T)^{-1} = A^{-1} - A^{-1}U(I - V^T A^{-1}U)^{-1}V^T A^{-1}$</span>（<strong>勘误</strong>：中间应为<strong>加号 $+$</strong>，不是减号 $-$！记忆规律：左边是 $A - UV^T$ 时，右边括号内是 $I_k - V^T A^{-1}U$、外面是<strong>加号</strong>；左边是 $A + UV^T$ 时，右边括号内是 $I_k + V^T A^{-1}U$、外面是<strong>减号</strong>）。</p>
+</blockquote>
+<h3 id="2-4-这个公式最初是怎么被“发现”的？"><a href="#2-4-这个公式最初是怎么被“发现”的？" class="headerlink" title="2.4 这个公式最初是怎么被“发现”的？"></a>2.4 这个公式最初是怎么被“发现”的？</h3><p>与其硬背矩阵恒等式，不如从<strong>解线性方程组</strong>的视角亲手推出来：</p>
+<p>假设我们已经解出 $Aw = b$（即 $w = A^{-1}b$），现在想解受到秩-1 扰动的新方程：</p>
+<script type="math/tex; mode=display">(A - uv^T)x = b</script><ol>
+<li>利用 $A$ 已有的 LU 分解，顺手解出辅助向量 $Az = u$（即 $z = A^{-1}u$；工程上只需一次 LU 分解同时求解 $A[w, z] = [b, u]$）。</li>
+<li>把原方程改写为 $Ax = b + u(v^T x)$，两边左乘 $A^{-1}$：<script type="math/tex; mode=display">x = w + (v^T x)\,z</script></li>
+<li>两边同时左乘 $v^T$，解出未知标量 $v^T x$：<script type="math/tex; mode=display">v^T x = v^T w + (v^T x)(v^T z) \implies v^T x = \frac{v^T w}{1 - v^T z}</script></li>
+<li>代回第 2 步，得到精确解：<script type="math/tex; mode=display">x = w + \frac{z\,(v^T w)}{1 - v^T z} = \left(A^{-1} + \frac{A^{-1} u v^T A^{-1}}{1 - v^T A^{-1} u}\right) b</script></li>
+</ol>
+<blockquote>
+<p>原笔记在这段推导中有两处符号与顺序笔误：中间圈出部分写成了 <span style="color:#E67E22; font-weight:600;">$x = w - \frac{z\cdot v^T w}{1 - v^T z}$</span>（<strong>勘误</strong>：对应 $A - uv^T$ 时应为<strong>加号 $+$</strong>）；左下角最终结果写成了 <span style="color:#E67E22; font-weight:600;">$x = w + \frac{w\cdot v^T z}{1 - v^T z}$</span>（<strong>勘误</strong>：分子中向量 $z$ 与 $w$ 的位置写反了！修正方向是 $z = A^{-1}u$，标量系数是 $v^T w$，必须写作 $z(v^T w)$，不能互换）。</p>
+</blockquote>
+<hr>
+<h2 id="三、经典应用：流式数据与递推最小二乘（RLS）"><a href="#三、经典应用：流式数据与递推最小二乘（RLS）" class="headerlink" title="三、经典应用：流式数据与递推最小二乘（RLS）"></a>三、经典应用：流式数据与递推最小二乘（RLS）</h2><p>设原有超定线性系统 $Ax = b$（$A \in \mathbb{R}^{m \times n},\ m \gg n$），其最小二乘解满足正规方程：</p>
+<script type="math/tex; mode=display">A^T A \hat{x} = A^T b \implies \hat{x} = (A^T A)^{-1} A^T b</script><p>现在有一批新观测数据 $A_0 x = b_0$（例如新增 $k$ 行，最常见的是逐条到来 $k=1$）拼接到原矩阵下方：</p>
+<script type="math/tex; mode=display">\begin{bmatrix} A \\ A_0 \end{bmatrix} x = \begin{bmatrix} b \\ b_0 \end{bmatrix}</script><p>新的正规方程立刻化为<strong>对旧正规矩阵 $A^T A$ 的低秩加法更新</strong>：</p>
+<script type="math/tex; mode=display">\begin{bmatrix} A^T & A_0^T \end{bmatrix} \begin{bmatrix} A \\ A_0 \end{bmatrix} \hat{x}_{\text{new}} = \begin{bmatrix} A^T & A_0^T \end{bmatrix} \begin{bmatrix} b \\ b_0 \end{bmatrix} \implies (A^T A + A_0^T A_0)\,\hat{x}_{\text{new}} = A^T b + A_0^T b_0</script><blockquote>
+<p>原笔记最后一行将新解写成了 <span style="color:#E67E22; font-weight:600;">$\hat{x} = (A^T A + V_0^T V_0)^{-1}(A^T b)$</span>（<strong>勘误</strong>：① 应为 $A_0^T A_0$ 而非 $V_0^T V_0$；② 右侧括号里漏加了新观测项 $+ A_0^T b_0$）。</p>
+</blockquote>
+<p>记 $P = (A^T A)^{-1}$（已算出）。当每次新增一条样本行 $a_0^T x = b_0$ 时，$A_0^T A_0 = a_0 a_0^T$ 正是一个秩-1 更新！直接套用 Sherman–Morrison 公式：</p>
+<script type="math/tex; mode=display">P_{\text{new}} = (P^{-1} + a_0 a_0^T)^{-1} = P - \frac{P a_0 a_0^T P}{1 + a_0^T P a_0}, \qquad \hat{x}_{\text{new}} = P_{\text{new}}(A^T b + a_0 b_0)</script><p>全程<strong>不需要重新求逆</strong>，每来一条新数据仅需 $O(n^2)$ 矩阵-向量乘法就能得到与“全部历史数据从头重算”完全等价的精确解——这正是实时信号处理中<strong>递推最小二乘（RLS）与卡尔曼滤波（Kalman Filter）</strong>的核心引擎！</p>
+<img src="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/3.png" class="" title="Sherman-Morrison 递推最小二乘流式更新与数值精度验证">
+<hr>
+<h2 id="附：手写笔记勘误速查表"><a href="#附：手写笔记勘误速查表" class="headerlink" title="附：手写笔记勘误速查表"></a>附：手写笔记勘误速查表</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">位置</th>
+<th style="text-align:left">原笔记写法</th>
+<th style="text-align:left">勘误说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$B$ 的行索引写到 $B_m$</span></td>
+<td style="text-align:left">维度需与 $A$ 的列数匹配，均为 $n$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$AB<em>{\text{总}} = \sum</em>{j=1}^s p_j \frac{a_j b_j^T}{s p_j}$</span></td>
+<td style="text-align:left">混淆了估计量与期望；估计量本身为 $\frac{1}{s}\sum<em>{t=1}^s \frac{a</em>{k<em>t}b</em>{k<em>t}^T}{p</em>{k_t}}$，求期望时才乘 $p_j$ 并对全集 $1\sim n$ 求和</td>
+</tr>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$\sum p_j \left[\frac{a_j b_j^T}{s}\right]^2 - (AB)^2$</span></td>
+<td style="text-align:left">漏了除以 $p<em>j$ 且误将 $\frac{1}{s}$ 平方；正确方差为 $\frac{1}{s}\left(\sum</em>{j=1}^n \frac{\</td>
+<td>a_j\</td>
+<td>_2^2\</td>
+<td>b_j^T\</td>
+<td>_2^2}{p_j} - \</td>
+<td>AB\</td>
+<td>_F^2\right)$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$p_j = \frac{\</td>
+<td style="text-align:left">a_j\</td>
+<td>\</td>
+<td>b_j^T\</td>
+<td>}{\lambda}$&lt;/span&gt;</td>
+<td>两边开平方时漏了分母的根号，应为 $p_j = \frac{\</td>
+<td>a_j\</td>
+<td>_2\</td>
+<td>b_j^T\</td>
+<td>_2}{\sqrt{\lambda}}$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 2 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$(A - UV^T)^{-1} = A^{-1} - A^{-1}U(\cdots)^{-1}V^T A^{-1}$</span></td>
+<td style="text-align:left">左边为减号时，右边中间应为<strong>加号 $+$</strong></td>
+</tr>
+<tr>
+<td style="text-align:left">第 2 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$x = w - \frac{z\cdot v^T w}{1 - v^T z}$ 与 $x = w + \frac{w\cdot v^T z}{1 - v^T z}$</span></td>
+<td style="text-align:left">前者符号应为 $+$；后者分子中 $z$ 与 $w$ 写反，正确为 $x = w + \frac{z(v^T w)}{1 - v^T z}$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 2 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$\hat{x} = (A^T A + V_0^T V_0)^{-1}(A^T b)$</span></td>
+<td style="text-align:left">应为 $(A^T A + A_0^T A_0)^{-1}(A^T b + A_0^T b_0)$</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="http://example.com">John Doe</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/">http://example.com/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/MIT-18-065/">MIT 18.065</a><a class="post-meta__tags" href="/tags/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/">线性代数</a><a class="post-meta__tags" href="/tags/%E9%9A%8F%E6%9C%BA%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/">随机线性代数</a><a class="post-meta__tags" href="/tags/Sherman-Morrison/">Sherman-Morrison</a><a class="post-meta__tags" href="/tags/Woodbury%E5%85%AC%E5%BC%8F/">Woodbury公式</a><a class="post-meta__tags" href="/tags/%E9%80%92%E6%8E%A8%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98/">递推最小二乘</a></div><div class="post-share"><div class="social-share" data-image="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/21/paper/VAE/" title="Auto-Encoding Variational Bayes (VAE) 笔记与深度推导"><img class="cover" src="/2026/12/21/paper/VAE/cover.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">Auto-Encoding Variational Bayes (VAE) 笔记与深度推导</div></div><div class="info-2"><div class="info-item-1"> 本文整理自阅读 Kingma &amp; Welling (2013)《Auto-Encoding Variational Bayes》的手写笔记，补充了关键数学推导、直观例子与示意图；笔记中原本有偏差或笔误的地方均以 橙色字体 保留并附上勘误。   一、核心问题：解码器、真实后验与近似后验在潜变量生成模型中，我们假设数据 $\mathbf{x}$ 由隐变量 $\mathbf{z}$ 生成：  先验分布：$\mathbf{z} \sim p(\mathbf{z}) = \mathcal{N}(\mathbf{0}, \mathbf{I})$。 解码器（似然）：$p_\theta(\mathbf{x}|\mathbf{z})$ 由参数为 $\theta$ 的神经网络定义，做一次前向传播就能算出来，非常容易计算。 真实后验：一旦先验 $p(\mathbf{z})$ 与解码器 $p_\theta(\mathbf{x}|\mathbf{z})$ 确定，真实后验就由贝叶斯公式唯一确定：p_\theta(\mathbf{z}|\mathbf{x}) = \frac{p_\theta(\ma...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>Related Articles</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/14/MIT18.065/03_Singular_Value_Decomposition_and_Polar_Decomposition/" title="03. 奇异值分解（SVD）、几何直观与极分解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-14</div><div class="info-item-2">03. 奇异值分解（SVD）、几何直观与极分解</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — SVD (Gilbert Strang)本讲主线：正交基到正交基的映射 $\rightarrow$ $A^T A$ 与 $AA^T$ 的构造及求解陷阱 $\rightarrow$ SVD 四步几何变换 $\rightarrow$ 极分解（Polar Decomposition）与主成分低秩逼近。    一、 SVD 的核心目标：把正交基映射到正交基对于任意实矩阵 $A \in \mathbb{R}^{m \times n}$（设秩为 $r$），奇异值分解（Singular Value Decomposition, SVD）将 $A$ 写为： A = U \Sigma V^T其中：  $V \in \mathbb{R}^{n \times n}$：正交矩阵，列向量 $v_1, \dots, v_n$ 为右奇异向量（输入空间 $\mathbb{R}^n$ 的标准正交基）。 $...</div></div></div></a><a class="pagination-related" href="/2026/12/14/MIT18.065/02_Eigenvalues_Spectral_Theorem_and_Positive_Definite/" title="02. 特征值、谱定理与正定矩阵"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-14</div><div class="info-item-2">02. 特征值、谱定理与正定矩阵</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Gilbert Strang本讲主线：特征值与动力系统 $\rightarrow$ 相似变换与对称/反对称矩阵 $\rightarrow$ 对角化与谱定理 $\rightarrow$ 正定矩阵与能量曲面。    一、 矩阵乘法、特征值与演化方程1. 列乘行视角与 $A = LU$矩阵乘法不仅可以看作“行乘列”，也可以看作列向量与行向量的外积（秩 1 矩阵）之和：  \begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \begin{bmatrix} 2 & 3 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} \begin{bmatrix} 0 & -5 \end{bmatrix}形如 $aa^T$ 的外...</div></div></div></a><a class="pagination-related" href="/2026/12/11/MIT18.065/01_Column_Space_and_Matrix_Factorization/" title="01. 列空间、CR&#x2F;CUR 分解与矩阵乘法新视角"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">01. 列空间、CR&#x2F;CUR 分解与矩阵乘法新视角</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Lecture 1 (Gilbert Strang)本讲主线：列空间 $C(A)$ 与秩 $\rightarrow$ $A = CR$ 分解与“行秩 = 列秩” $\rightarrow$ 随机取样与 $CUR$ 分解 $\rightarrow$ 矩阵乘法 $AB$ 的外积视角。   一、 线性方程组与二次优化的等价视角在优化与机器学习中，求解线性方程组常对应一个二次函数最小化问题： Ax = b \iff \min_{x} f(x) = \frac{1}{2}x^T A x - x^T b 补充条件（易错点）：该等价关系严格成立的前提是 $A$ 为对称正定矩阵（SPD）（即 $A^T = A$ 且对任意 $x \ne 0$ 有 $x^T A x &gt; 0$）。对 $f(x)$ 求梯度得 $\nabla f(x) = \frac{1}{2}(A + A^T)x - b...</div></div></div></a><a class="pagination-related" href="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/" title="04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-15</div><div class="info-item-2">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — PCA &amp; Matrix Norms (Gilbert Strang)本讲主线：低秩近似与 Eckart–Young 定理 $\rightarrow$ 三大矩阵范数（$L_2, F, \text{Nuclear}$）与正交不变性 $\rightarrow$ Netflix 缺失值补全 $\rightarrow$ PCA 实战与最小二乘法（OLS）的本质区别。    一、 低秩近似与 Eckart–Young 定理对于任意矩阵 $A \in \mathbb{R}^{m \times n}$（秩为 $r$），其 SVD 可以写成秩-1 矩阵之和： A = U \Sigma V^T = \sum_{i=1}^{r} \sigma_i u_i v_i^T \qquad (\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r > 0)提...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">John Doe</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">61</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">97</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E9%9A%8F%E6%9C%BA%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0%EF%BC%9A%E5%A4%A7%E8%A7%84%E6%A8%A1%E7%9F%A9%E9%98%B5%E4%B9%98%E6%B3%95%E7%9A%84%E9%87%87%E6%A0%B7%E8%BF%91%E4%BC%BC"><span class="toc-number">1.</span> <span class="toc-text">一、随机线性代数：大规模矩阵乘法的采样近似</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E7%9B%B4%E8%A7%89%E4%BE%8B%E5%AD%90%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%A6%81%E7%9B%B2%E7%9B%AE%E5%9D%87%E5%8C%80%E9%87%87%E6%A0%B7%EF%BC%9F"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 直觉例子：为什么不要盲目均匀采样？</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E6%97%A0%E5%81%8F%E4%BC%B0%E8%AE%A1%E9%87%8F%E4%B8%8E%E6%9C%9F%E6%9C%9B%E8%AF%81%E6%98%8E"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 无偏估计量与期望证明</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E6%96%B9%E5%B7%AE%E6%8E%A8%E5%AF%BC%E4%B8%8E%E6%8B%89%E6%A0%BC%E6%9C%97%E6%97%A5%E4%B9%98%E6%95%B0%E6%B3%95%E6%B1%82%E6%9C%80%E4%BC%98%E6%A6%82%E7%8E%87-p-j"><span class="toc-number">1.3.</span> <span class="toc-text">1.3 方差推导与拉格朗日乘数法求最优概率 $p_j^*$</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E4%BD%8E%E7%A7%A9%E7%9F%A9%E9%98%B5%E6%B1%82%E9%80%86%EF%BC%9ASherman%E2%80%93Morrison-%E4%B8%8E-Woodbury-%E6%81%92%E7%AD%89%E5%BC%8F"><span class="toc-number">2.</span> <span class="toc-text">二、低秩矩阵求逆：Sherman–Morrison 与 Woodbury 恒等式</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E7%A7%A9-1-%E6%89%B0%E5%8A%A8%EF%BC%9ASherman%E2%80%93Morrison-%E5%85%AC%E5%BC%8F"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 秩-1 扰动：Sherman–Morrison 公式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E7%A7%A9-k-%E6%8E%A8%E5%B9%BF%EF%BC%9AWoodbury-%E6%81%92%E7%AD%89%E5%BC%8F"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 秩-$k$ 推广：Woodbury 恒等式</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-3-%E4%B8%80%E8%88%AC%E5%8F%AF%E9%80%86%E7%9F%A9%E9%98%B5-A-%E7%9A%84%E4%BD%8E%E7%A7%A9%E6%9B%B4%E6%96%B0"><span class="toc-number">2.3.</span> <span class="toc-text">2.3 一般可逆矩阵 $A$ 的低秩更新</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-4-%E8%BF%99%E4%B8%AA%E5%85%AC%E5%BC%8F%E6%9C%80%E5%88%9D%E6%98%AF%E6%80%8E%E4%B9%88%E8%A2%AB%E2%80%9C%E5%8F%91%E7%8E%B0%E2%80%9D%E7%9A%84%EF%BC%9F"><span class="toc-number">2.4.</span> <span class="toc-text">2.4 这个公式最初是怎么被“发现”的？</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E7%BB%8F%E5%85%B8%E5%BA%94%E7%94%A8%EF%BC%9A%E6%B5%81%E5%BC%8F%E6%95%B0%E6%8D%AE%E4%B8%8E%E9%80%92%E6%8E%A8%E6%9C%80%E5%B0%8F%E4%BA%8C%E4%B9%98%EF%BC%88RLS%EF%BC%89"><span class="toc-number">3.</span> <span class="toc-text">三、经典应用：流式数据与递推最小二乘（RLS）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%EF%BC%9A%E6%89%8B%E5%86%99%E7%AC%94%E8%AE%B0%E5%8B%98%E8%AF%AF%E9%80%9F%E6%9F%A5%E8%A1%A8"><span class="toc-number">4.</span> <span class="toc-text">附：手写笔记勘误速查表</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/" title="05. 随机线性代数、低秩求逆与 Woodbury 恒等式"><img src="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="05. 随机线性代数、低秩求逆与 Woodbury 恒等式"/></a><div class="content"><a class="title" href="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/" title="05. 随机线性代数、低秩求逆与 Woodbury 恒等式">05. 随机线性代数、低秩求逆与 Woodbury 恒等式</a><time datetime="2026-12-21T12:20:00.000Z" title="Created 2026-12-21 20:20:00">2026-12-21</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/21/paper/VAE/" title="Auto-Encoding Variational Bayes (VAE) 笔记与深度推导"><img src="/2026/12/21/paper/VAE/cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Auto-Encoding Variational Bayes (VAE) 笔记与深度推导"/></a><div class="content"><a class="title" href="/2026/12/21/paper/VAE/" title="Auto-Encoding Variational Bayes (VAE) 笔记与深度推导">Auto-Encoding Variational Bayes (VAE) 笔记与深度推导</a><time datetime="2026-12-21T06:40:00.000Z" title="Created 2026-12-21 14:40:00">2026-12-21</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/18/paper/Idea/" title="Untitled">Untitled</a><time datetime="2026-12-18T06:44:29.659Z" title="Created 2026-12-18 14:44:29">2026-12-18</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/17/wang20k0zh/" title="从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）">从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）</a><time datetime="2026-12-17T05:20:00.000Z" title="Created 2026-12-17 13:20:00">2026-12-17</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/16/NonlinearDynamics/03_Lorenz_Observability_and_Quotient_Attractor/" title="03. 全变量可观测性与商空间同胚：x(t)、y(t)、z(t) 重构对比与 A/Z2 严格证明">03. 全变量可观测性与商空间同胚：x(t)、y(t)、z(t) 重构对比与 A/Z2 严格证明</a><time datetime="2026-12-16T08:15:00.000Z" title="Created 2026-12-16 16:15:00">2026-12-16</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By John Doe</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem',
+            'ui/lazy'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          lazyMargin: '200px',
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
