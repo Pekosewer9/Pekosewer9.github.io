@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全 | Hexo</title><meta name="author" content="John Doe"><meta name="copyright" content="John Doe"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Derivatives of $A^{-1}, A^2, \lambda, \sigma$, Interlacing, Weyl’s Inequality &amp; Nuclear No">
+<meta property="og:type" content="article">
+<meta property="og:title" content="06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全">
+<meta property="og:url" content="http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:description" content="课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Derivatives of $A^{-1}, A^2, \lambda, \sigma$, Interlacing, Weyl’s Inequality &amp; Nuclear No">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/cover.jpg">
+<meta property="article:published_time" content="2026-12-23T12:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-23T12:33:16.726Z">
+<meta property="article:author" content="John Doe">
+<meta property="article:tag" content="MIT 18.065">
+<meta property="article:tag" content="线性代数">
+<meta property="article:tag" content="矩阵求导">
+<meta property="article:tag" content="特征值微扰">
+<meta property="article:tag" content="柯西交错定理">
+<meta property="article:tag" content="Weyl不等式">
+<meta property="article:tag" content="核范数">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/cover.jpg"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全",
+  "url": "http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/",
+  "image": "http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/cover.jpg",
+  "datePublished": "2026-12-23T12:30:00.000Z",
+  "dateModified": "2026-12-23T12:33:16.726Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "John Doe",
+      "url": "http://example.com"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css?v=5.7.0"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        const data = { value }
+
+        if (ttl != null) {
+          data.expiry = Date.now() + ttl * 86400000
+        }
+
+        localStorage.setItem(key, JSON.stringify(data))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="generator" content="Hexo 7.3.0"></head><body><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/cover.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">Hexo</span></a><a class="nav-page-title" href="/"><span class="site-name">06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"></div></nav><div id="post-info"><h1 class="post-title">06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-23T12:30:00.000Z" title="Created 2026-12-23 20:30:00">2026-12-23</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-23T12:33:16.726Z" title="Updated 2026-12-23 20:33:16">2026-12-23</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/MIT-18-065/">MIT 18.065</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><blockquote>
+<p><strong>课程信息</strong>：MIT 18.065 (Spring 2018) <em>Matrix Methods in Data Analysis, Signal Processing, and Machine Learning</em> — Derivatives of $A^{-1}, A^2, \lambda, \sigma$, Interlacing, Weyl’s Inequality &amp; Nuclear Norm (Gilbert Strang)<br><strong>本讲主线</strong>：逆矩阵与矩阵平方求导 $\rightarrow$ 特征值与奇异值求导（完整证明）$\rightarrow$ 低秩半正定扰动与柯西交错定理 $\rightarrow$ Weyl 不等式 $\rightarrow$ 感知压缩与核范数矩阵补全（Netflix 实例）。<br><strong>阅读提示</strong>：手写笔记（共 2 页）中的笔误与不严谨之处均以 <span style="color:#E67E22; font-weight:600;">橙色字体</span> 标出并在旁附上勘误。</p>
+</blockquote>
+<span id="more"></span>
+<hr>
+<h2 id="一、逆矩阵与矩阵平方的导数：-frac-dA-1-dt-与-frac-dA-2-dt"><a href="#一、逆矩阵与矩阵平方的导数：-frac-dA-1-dt-与-frac-dA-2-dt" class="headerlink" title="一、逆矩阵与矩阵平方的导数：$\frac{dA^{-1}}{dt}$ 与 $\frac{dA^2}{dt}$"></a>一、逆矩阵与矩阵平方的导数：$\frac{dA^{-1}}{dt}$ 与 $\frac{dA^2}{dt}$</h2><h3 id="1-1-逆矩阵的导数-frac-dA-1-t-dt"><a href="#1-1-逆矩阵的导数-frac-dA-1-t-dt" class="headerlink" title="1.1 逆矩阵的导数 $\frac{dA^{-1}(t)}{dt}$"></a>1.1 逆矩阵的导数 $\frac{dA^{-1}(t)}{dt}$</h3><p><strong>角度一（直接微分）</strong>：对 $A(t)A^{-1}(t) = I$ 两边求导，应用乘积求导法则（注意矩阵乘法<strong>不可交换</strong>）：</p>
+<script type="math/tex; mode=display">\frac{dA(t)}{dt}\,A^{-1}(t) + A(t)\,\frac{dA^{-1}(t)}{dt} = 0 \implies \frac{dA^{-1}(t)}{dt} = -A^{-1}(t)\,\frac{dA(t)}{dt}\,A^{-1}(t)</script><p><strong>角度二（代数恒等式与秩不变性）</strong>：对任意同阶可逆矩阵 $A, B$，恒有</p>
+<script type="math/tex; mode=display">B^{-1} - A^{-1} = B^{-1}(A - B)A^{-1} \implies \operatorname{rank}(B^{-1} - A^{-1}) = \operatorname{rank}(A - B)</script><p>这正是上一讲 <strong>Woodbury 低秩求逆公式</strong> 的深层原因——若 $B$ 相对 $A$ 只做了秩-$k$ 修改，则 $B^{-1}$ 相对 $A^{-1}$ 也必然只是秩-$k$ 修改。令 $B = A + dA$ 并取一阶近似（$B^{-1} \to A^{-1}$），即得同样结果：</p>
+<script type="math/tex; mode=display">dA^{-1} = -A^{-1}(dA)A^{-1} \quad \Longleftrightarrow \quad \frac{dA^{-1}}{dt} = -A^{-1}\frac{dA}{dt}A^{-1}</script><blockquote>
+<p>原笔记第 1 页写成了 <span style="color:#E67E22; font-weight:600;">$\frac{dA^{-1}}{dt} = -A^{-1}\,dA\,A^{-1}$</span>（<strong>勘误</strong>：左右微分/导数记号未对齐，右边漏了分母 $dt$）。</p>
+</blockquote>
+<h3 id="1-2-矩阵平方的导数-frac-d-dt-A-2-（不可交换的陷阱！）"><a href="#1-2-矩阵平方的导数-frac-d-dt-A-2-（不可交换的陷阱！）" class="headerlink" title="1.2 矩阵平方的导数 $\frac{d}{dt}A^2$（不可交换的陷阱！）"></a>1.2 矩阵平方的导数 $\frac{d}{dt}A^2$（不可交换的陷阱！）</h3><p>标量求导中 $(a^2)’ = 2a a’$，但矩阵乘法一般<strong>不可交换</strong>，必须按定义展开差商：</p>
+<script type="math/tex; mode=display">\frac{(A + \Delta A)^2 - A^2}{\Delta t} = \frac{A\,\Delta A + \Delta A\,A + (\Delta A)^2}{\Delta t} \xrightarrow{\Delta t \to 0} A\frac{dA}{dt} + \frac{dA}{dt}A</script><p>因此一般情形下：</p>
+<script type="math/tex; mode=display">\frac{d}{dt}A^2 = \frac{dA}{dt}A + A\frac{dA}{dt} \neq 2A\frac{dA}{dt}</script><p>只有当 $A$ 与 $\frac{dA}{dt}$ 恰好可交换时，才能合并成 $2A\frac{dA}{dt}$。</p>
+<hr>
+<h2 id="二、特征值与奇异值的导数：-frac-d-lambda-dt-与-frac-d-sigma-dt"><a href="#二、特征值与奇异值的导数：-frac-d-lambda-dt-与-frac-d-sigma-dt" class="headerlink" title="二、特征值与奇异值的导数：$\frac{d\lambda}{dt}$ 与 $\frac{d\sigma}{dt}$"></a>二、特征值与奇异值的导数：$\frac{d\lambda}{dt}$ 与 $\frac{d\sigma}{dt}$</h2><blockquote>
+<p><strong>注意</strong>：这一节<strong>不再要求</strong>修改是低秩的，适用于任意可微矩阵扰动 $A(t)$。</p>
+</blockquote>
+<h3 id="2-1-特征值的导数-frac-d-lambda-dt-y-T-frac-dA-dt-x"><a href="#2-1-特征值的导数-frac-d-lambda-dt-y-T-frac-dA-dt-x" class="headerlink" title="2.1 特征值的导数 $\frac{d\lambda}{dt} = y^T\frac{dA}{dt}x$"></a>2.1 特征值的导数 $\frac{d\lambda}{dt} = y^T\frac{dA}{dt}x$</h3><p>对一般方阵 $A(t)$，同时考虑对应同一单特征值 $\lambda(t)$ 的<strong>右特征向量 $x(t)$</strong> 与<strong>左特征向量 $y(t)$</strong>（$A^T(t)$ 的特征向量）：</p>
+<script type="math/tex; mode=display">A(t)\,x(t) = \lambda(t)\,x(t), \qquad y^T(t)\,A(t) = \lambda(t)\,y^T(t), \qquad y^T(t)x(t) = 1</script><p>矩阵形式为 $AX = X\Lambda$，$Y^T A = \Lambda Y^T$，$Y^T X = I$（即 $Y^T = X^{-1}$）。</p>
+<blockquote>
+<p>原笔记第 1 页写成了 <span style="color:#E67E22; font-weight:600;">$Y^T A = A\Lambda Y^T$</span>（<strong>勘误</strong>：右侧多写了 $A$，应为 $Y^T A = \Lambda Y^T$）。</p>
+</blockquote>
+<p>由 $\lambda(t) = y^T(t)A(t)x(t)$ 两边对 $t$ 求导：</p>
+<script type="math/tex; mode=display">\begin{aligned}
+\frac{d\lambda}{dt}
+&= \frac{dy^T}{dt}Ax + y^T\frac{dA}{dt}x + y^T A\frac{dx}{dt} \\[4pt]
+&= y^T\frac{dA}{dt}x + \lambda(t)\left(\frac{dy^T}{dt}x + y^T\frac{dx}{dt}\right)
+ = y^T\frac{dA}{dt}x + \lambda(t)\underbrace{\frac{d(y^T x)}{dt}}_{=\,0}
+ = y^T\frac{dA}{dt}x
+\end{aligned}</script><blockquote>
+<p>原笔记第 1 页中间展开步骤漏写了最后一项的导数符号，写成 <span style="color:#E67E22; font-weight:600;">$+\,\lambda(t)\,y^T x$</span>（<strong>勘误</strong>：应为 $+\,\lambda(t)\,y^T\frac{dx}{dt}$；下一行合并时你已正确补回）。</p>
+</blockquote>
+<ul>
+<li><strong>对称矩阵特例</strong>（$y = x,\ |x|_2 = 1$）：$\frac{d\lambda}{dt} = x^T\frac{dS}{dt}x$（量子力学中的 <strong>Hellmann–Feynman 定理</strong>）。</li>
+</ul>
+<h3 id="2-2-奇异值的导数-frac-d-sigma-dt-u-T-frac-dA-dt-v-（完整证明）"><a href="#2-2-奇异值的导数-frac-d-sigma-dt-u-T-frac-dA-dt-v-（完整证明）" class="headerlink" title="2.2 奇异值的导数 $\frac{d\sigma}{dt} = u^T\frac{dA}{dt}v$（完整证明）"></a>2.2 奇异值的导数 $\frac{d\sigma}{dt} = u^T\frac{dA}{dt}v$（完整证明）</h3><p>对<strong>任意实矩阵</strong> $A(t) \in \mathbb{R}^{m\times n}$，设其单位左、右奇异向量满足 $Av = \sigma u$、$u^T A = \sigma v^T$（即 $A^T u = \sigma v$），且 $u^T u = 1,\ v^T v = 1$。</p>
+<blockquote>
+<p>原笔记第 2 页在 $\sigma(t) = u^T A v = (A^T u)^T v = (\sigma v)^T v$ 旁标注了 <span style="color:#E67E22; font-weight:600;">[对称矩阵]</span>（<strong>勘误</strong>：这一步利用的是 SVD 关系 $A^T u = \sigma v$，适用于<strong>任意长方形矩阵 $A$</strong>，<strong>不需要</strong> $A$ 是对称矩阵！）。</p>
+</blockquote>
+<p>对 $\sigma(t) = u^T(t)A(t)v(t)$ 求导：</p>
+<script type="math/tex; mode=display">\frac{d\sigma}{dt} = \frac{du^T}{dt}Av + u^T\frac{dA}{dt}v + u^T A\frac{dv}{dt} = \sigma\frac{du^T}{dt}u + u^T\frac{dA}{dt}v + \sigma v^T\frac{dv}{dt}</script><p><strong>精妙的“标量转置”技巧</strong>：对 $u^T u = 1$ 求导得 $\frac{du^T}{dt}u + u^T\frac{du}{dt} = 0$。因为 $\frac{du^T}{dt}u$ 是一个<strong>标量</strong>，标量的转置等于它自身：</p>
+<script type="math/tex; mode=display">\frac{du^T}{dt}u = \left(\frac{du^T}{dt}u\right)^T = u^T\frac{du}{dt} \implies 2\frac{du^T}{dt}u = 0 \implies \frac{du^T}{dt}u = 0</script><p>同理 $v^T\frac{dv}{dt} = 0$！于是首尾两项全部消失，立得：</p>
+<script type="math/tex; mode=display">\frac{d\sigma}{dt} = u^T\frac{dA}{dt}v</script><blockquote>
+<p>原笔记第 2 页最后一行漏写了求导符号，写成了 <span style="color:#E67E22; font-weight:600;">$\frac{d\sigma}{dt} = u^T \cdot A \cdot v$</span>（<strong>勘误</strong>：中间应为 $\frac{dA}{dt}$，正确结果是 $\frac{d\sigma}{dt} = u^T \frac{dA}{dt} v$）。</p>
+</blockquote>
+<img src="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/1.png" class="" title="非对称矩阵特征值求导与奇异值求导的数值切线验证">
+<hr>
+<h2 id="三、低秩半正定扰动与交错定理"><a href="#三、低秩半正定扰动与交错定理" class="headerlink" title="三、低秩半正定扰动与交错定理"></a>三、低秩半正定扰动与交错定理</h2><p>设对称矩阵 $S \in \mathbb{R}^{n\times n}$ 的降序特征值为 $\gamma_1 \ge \gamma_2 \ge \cdots \ge \gamma_n$，加上<strong>秩-1 半正定矩阵</strong> $uu^T$（唯一非零特征值为 $u^T u &gt; 0$）。</p>
+<h3 id="3-1-秩-1-交错定理"><a href="#3-1-秩-1-交错定理" class="headerlink" title="3.1 秩-1 交错定理"></a>3.1 秩-1 交错定理</h3><p>由 $\frac{d\lambda}{dt} = x^T(uu^T)x = (x^T u)^2 \ge 0$，所有特征值单调不减：$\lambda_j(S + uu^T) \ge \gamma_j(S)$。</p>
+<blockquote>
+<p>原笔记第 1 页写作 <span style="color:#E67E22; font-weight:600;">$\lambda_j(S+uu^T) / \gamma_j(S)$</span>，并在举例框中写成 <span style="color:#E67E22; font-weight:600;">$\lambda_j(S + M\cdot uu^T)u = (\lambda_2 + 20)u$</span>（<strong>勘误</strong>：前者应为 $\ge$；后者为矩阵乘向量 $(S + 20 v_2 v_2^T)v_2 = (\gamma_2 + 20)v_2$，勿混写特征值记号）。</p>
+</blockquote>
+<p>更强的是，无论扰动多大，新旧特征值必须<strong>严格交错</strong>：</p>
+<script type="math/tex; mode=display">\lambda_1 \ge \gamma_1 \ge \lambda_2 \ge \gamma_2 \ge \lambda_3 \ge \cdots \ge \lambda_n \ge \gamma_n</script><p>哪怕沿着 $v_2$ 把 $\gamma_2$ 暴拉到 $\gamma_2 + 20 &gt; \gamma_1$，也<strong>最多只有 1 个特征值能冲破 $\gamma_1$</strong>（它跃升为新 $\lambda_1$，旧 $\gamma_1$ 退居新 $\lambda_2$），其余特征值全被旧特征值死死卡住！</p>
+<img src="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/2.png" class="" title="秩-1 半正定扰动 S + c u u^T 的特征值交错演化曲线">
+<h3 id="3-2-秩-2-扰动与柯西主子矩阵交错定理"><a href="#3-2-秩-2-扰动与柯西主子矩阵交错定理" class="headerlink" title="3.2 秩-2 扰动与柯西主子矩阵交错定理"></a>3.2 秩-2 扰动与柯西主子矩阵交错定理</h3><ul>
+<li><strong>秩-2 半正定扰动</strong> $S + uu^T + ww^T$：原笔记在 $ww^T$ 下方误标了 <span style="color:#E67E22; font-weight:600;"><code>rank 2</code></span>（<strong>勘误</strong>：$uu^T$ 与 $ww^T$ 各自是 <code>rank 1</code>，相加整体才是 <code>rank 2</code>）。连续用两次秩-1 交错可知：$\alpha<em>1, \alpha_2$ 都可超过 $\gamma_1$，但 <strong>$\alpha_3 \le \gamma_1$</strong>（一般地，秩-$k$ 扰动满足 $\alpha</em>{j+k} \le \gamma_j$）。</li>
+<li><strong>柯西主子矩阵交错定理</strong>：把对称矩阵 $S<em>n$ 去掉最后一行一列得到 $S</em>{n-1}$（减少一个自由度，相当于施加约束 $x<em>n = 0$），则 $S_n$ 的特征值 $\lambda_1 \ge \cdots \ge \lambda_n$ 与 $S</em>{n-1}$ 的特征值 $\mu<em>1 \ge \cdots \ge \mu</em>{n-1}$ 严格插空交错：<script type="math/tex; mode=display">\lambda_1 \ge \mu_1 \ge \lambda_2 \ge \mu_2 \ge \cdots \ge \mu_{n-1} \ge \lambda_n</script></li>
+</ul>
+<img src="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/3.png" class="" title="秩-1&#x2F;秩-2 扰动谱图与柯西主子矩阵交错定理数轴对比">
+<hr>
+<h2 id="四、韦尔不等式（Weyl’s-Inequality）"><a href="#四、韦尔不等式（Weyl’s-Inequality）" class="headerlink" title="四、韦尔不等式（Weyl’s Inequality）"></a>四、韦尔不等式（Weyl’s Inequality）</h2><p>对于任意两个 $n\times n$ 对称矩阵 $S$ 与 $T$（特征值均按降序排列 $\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_n$），矩阵和 $S + T$ 的特征值满足著名的 <strong>Weyl 不等式</strong>：</p>
+<script type="math/tex; mode=display">\lambda_{i+j-1}(S + T) \le \lambda_i(S) + \lambda_j(T) \qquad (i + j - 1 \le n)</script><p>两个最常用的特例：</p>
+<ol>
+<li>取 $j = 1$：$\lambda<em>i(S + T) \le \lambda_i(S) + \lambda</em>{\max}(T)$（对应下界为 $\lambda<em>i(S + T) \ge \lambda_i(S) + \lambda</em>{\min}(T)$，把每个特征值夹在宽度为 $\lambda<em>{\max}(T)-\lambda</em>{\min}(T)$ 的区间内！）。</li>
+<li>取 $j = 2$：$\lambda_{i+1}(S + T) \le \lambda_i(S) + \lambda_2(T)$。</li>
+</ol>
+<blockquote>
+<p>原笔记第 2 页把第二个特例写成了 <span style="color:#E67E22; font-weight:600;">$\lambda_{i+1}(S+T) \le \lambda_1(S) + \lambda_2(T)$</span>（<strong>勘误</strong>：右侧第一项下标应为 $i$ 而非 $1$，即 $\lambda_{i+1}(S+T) \le \lambda_i(S) + \lambda_2(T)$；只有当 $i=1$ 时才特化为 $\lambda_2(S+T) \le \lambda_1(S) + \lambda_2(T)$）。</p>
+<p><strong>与交错定理的统一</strong>：如果 $T = uu^T$ 是秩-1 半正定矩阵，则 $\lambda<em>2(T) = 0$！代入特例 2 立得 $\lambda</em>{i+1}(S + uu^T) \le \lambda_i(S) + 0 = \lambda_i(S)$——<strong>秩-1 交错定理竟然就是 Weyl 不等式的直接推论！</strong></p>
+</blockquote>
+<hr>
+<h2 id="五、感知压缩与核范数矩阵补全（Netflix-实例）"><a href="#五、感知压缩与核范数矩阵补全（Netflix-实例）" class="headerlink" title="五、感知压缩与核范数矩阵补全（Netflix 实例）"></a>五、感知压缩与核范数矩阵补全（Netflix 实例）</h2><p>在推荐系统（如 Netflix 评分矩阵补全）中，我们希望在已知观测位置不变的条件下，找到<strong>秩最小（最简单、低维潜因子最少）</strong>的补全矩阵：$\min \operatorname{rank}(A)$。<br>但 $\operatorname{rank}(A)$ 非凸且是 NP-hard 问题！因此我们用它<strong>最紧的凸松弛</strong>——<strong>核范数（Nuclear Norm）</strong>替代，即所有奇异值之和（相当于奇异值的 $L_1$ 范数）：</p>
+<script type="math/tex; mode=display">\|A\|_N = \|A\|_* = \sum_{i} \sigma_i(A)</script><h3 id="笔记中的-3-times-3-Netflix-例子精确求解"><a href="#笔记中的-3-times-3-Netflix-例子精确求解" class="headerlink" title="笔记中的 $3\times 3$ Netflix 例子精确求解"></a>笔记中的 $3\times 3$ Netflix 例子精确求解</h3><p>原笔记给出了带两个缺失值（用 $0$ 占位）的矩阵：</p>
+<script type="math/tex; mode=display">A(x, y) = \begin{bmatrix} 3 & 2 & 0 \\ 1 & x & y \\ 0 & 4 & 6 \end{bmatrix}, \qquad \arg\min_{x, y} \|A(x, y)\|_N</script><p>用数值优化对 $(x, y)$ 求解最小核范数，结果极其漂亮：</p>
+<ul>
+<li><strong>直接填 $0$ 占位</strong> $(x, y) = (0, 0)$：奇异值为 $[7.320,\ 3.492,\ 0.469]$（满秩 $\operatorname{rank}=3$），核范数 $|A|_N = 11.282$。</li>
+<li><strong>最小化核范数的最优解</strong> $(x^<em>, y^</em>) \approx (0.527,\ -0.209)$：奇异值为 $[7.323,\ 3.563,\ \mathbf{0.000}]$，核范数降到 $|A|_N = \mathbf{10.886}$！</li>
+<li><strong>为什么 $\sigma_3$ 自动归零了？</strong><br>要让矩阵降为 $\operatorname{rank}=2$，第二行 $(1, x, y)$ 必须是第一行 $(3, 2, 0)$ 与第三行 $(0, 4, 6)$ 的线性组合，即满足直线方程 $x = \frac{2}{3} + \frac{2}{3}y$。核范数等高线在这条秩-2 直线上形成一道尖锐的<strong>“V 型折痕”</strong>（和 $L_1$ 范数的尖角一模一样！），因此最小化核范数自动把最优解吸附到了这条秩-2 直线上，完美恢复出低秩结构！</li>
+</ul>
+<img src="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/4.png" class="" title="Weyl 不等式上下界验证与 Netflix 3x3 核范数矩阵补全凸等高线">
+<hr>
+<h2 id="附：手写笔记勘误速查表（第-1～2-页）"><a href="#附：手写笔记勘误速查表（第-1～2-页）" class="headerlink" title="附：手写笔记勘误速查表（第 1～2 页）"></a>附：手写笔记勘误速查表（第 1～2 页）</h2><div class="table-container">
+<table>
+<thead>
+<tr>
+<th style="text-align:left">位置</th>
+<th style="text-align:left">原笔记写法</th>
+<th style="text-align:left">勘误说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$\frac{dA^{-1}}{dt} = -A^{-1}\,dA\,A^{-1}$</span></td>
+<td style="text-align:left">左右微分/导数记号未对齐，右边漏了分母 $dt$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$Y^T A = A\Lambda Y^T$</span></td>
+<td style="text-align:left">右侧多写了 $A$，应为 $Y^T A = \Lambda Y^T$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$+\,\lambda(t)\,y^T x$</span></td>
+<td style="text-align:left">展开第三项漏了导数符号，应为 $+\,\lambda(t)\,y^T\frac{dx}{dt}$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$\lambda_j(S+uu^T)/\gamma_j(S)$ 与 $\lambda_j(S+Muu^T)u=(\lambda_2+20)u$</span></td>
+<td style="text-align:left">前者应为 $\ge$；后者为矩阵乘向量 $(S+20v_2v_2^T)v_2=(\gamma_2+20)v_2$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 1 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">在 $ww^T$ 下标 <code>rank 2</code></span></td>
+<td style="text-align:left">$ww^T$ 本身是 <code>rank 1</code>，整体 $uu^T + ww^T$ 才是 <code>rank 2</code></td>
+</tr>
+<tr>
+<td style="text-align:left">第 2 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">奇异值求导中标 <code>[对称矩阵]</code></span></td>
+<td style="text-align:left">$A^T u = \sigma v$ 适用于任意实矩阵 $A \in \mathbb{R}^{m\times n}$，无需对称</td>
+</tr>
+<tr>
+<td style="text-align:left">第 2 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$\frac{d\sigma}{dt} = u^T \cdot A \cdot v$</span></td>
+<td style="text-align:left">漏写了求导符号，应为 $\frac{d\sigma}{dt} = u^T \frac{dA}{dt} v$</td>
+</tr>
+<tr>
+<td style="text-align:left">第 2 页</td>
+<td style="text-align:left"><span style="color:#E67E22; font-weight:600;">$\lambda_{i+1}(S+T) \le \lambda_1(S) + \lambda_2(T)$</span></td>
+<td style="text-align:left">右侧第一项下标应为 $i$，即 $\lambda_{i+1}(S+T) \le \lambda_i(S) + \lambda_2(T)$</td>
+</tr>
+</tbody>
+</table>
+</div>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="http://example.com">John Doe</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/">http://example.com/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/MIT-18-065/">MIT 18.065</a><a class="post-meta__tags" href="/tags/%E7%BA%BF%E6%80%A7%E4%BB%A3%E6%95%B0/">线性代数</a><a class="post-meta__tags" href="/tags/%E7%9F%A9%E9%98%B5%E6%B1%82%E5%AF%BC/">矩阵求导</a><a class="post-meta__tags" href="/tags/%E7%89%B9%E5%BE%81%E5%80%BC%E5%BE%AE%E6%89%B0/">特征值微扰</a><a class="post-meta__tags" href="/tags/%E6%9F%AF%E8%A5%BF%E4%BA%A4%E9%94%99%E5%AE%9A%E7%90%86/">柯西交错定理</a><a class="post-meta__tags" href="/tags/Weyl%E4%B8%8D%E7%AD%89%E5%BC%8F/">Weyl不等式</a><a class="post-meta__tags" href="/tags/%E6%A0%B8%E8%8C%83%E6%95%B0/">核范数</a></div><div class="post-share"><div class="social-share" data-image="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/cover.jpg" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/" title="05. 随机线性代数、低秩求逆与 Woodbury 恒等式"><img class="cover" src="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">05. 随机线性代数、低秩求逆与 Woodbury 恒等式</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Randomized Linear Algebra &amp; Low-Rank Matrix Inverse (Gilbert Strang)本讲主线：随机矩阵乘法与最优重要性采样 $\rightarrow$ 拉格朗日乘数法最小化方差 $\rightarrow$ 秩-1 扰动求逆（Sherman–Morrison）与秩-$k$ 推广（Woodbury 恒等式）$\rightarrow$ 递推最小二乘（RLS）与卡尔曼滤波核心更新。阅读提示：手写笔记中原本存在偏差或笔误的公式均保留并用 橙色字体 标出，同时在旁附上勘误。    一、随机线性代数：大规模矩阵乘法的采样近似当矩阵 $A \in \mathbb{R}^{m \times n}$ 与 $B \in \mathbb{R}^{n \times p}$ 极其庞大时，直接计算 $AB$ 的 $O(mnp)$ 代价过高。借...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>Related Articles</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/15/MIT18.065/04_PCA_Matrix_Norms_and_Eckart_Young/" title="04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-15</div><div class="info-item-2">04. 主成分分析（PCA）、矩阵范数与 Eckart–Young 定理</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — PCA &amp; Matrix Norms (Gilbert Strang)本讲主线：低秩近似与 Eckart–Young 定理 $\rightarrow$ 三大矩阵范数（$L_2, F, \text{Nuclear}$）与正交不变性 $\rightarrow$ Netflix 缺失值补全 $\rightarrow$ PCA 实战与最小二乘法（OLS）的本质区别。    一、 低秩近似与 Eckart–Young 定理对于任意矩阵 $A \in \mathbb{R}^{m \times n}$（秩为 $r$），其 SVD 可以写成秩-1 矩阵之和： A = U \Sigma V^T = \sum_{i=1}^{r} \sigma_i u_i v_i^T \qquad (\sigma_1 \ge \sigma_2 \ge \cdots \ge \sigma_r > 0)提...</div></div></div></a><a class="pagination-related" href="/2026/12/14/MIT18.065/03_Singular_Value_Decomposition_and_Polar_Decomposition/" title="03. 奇异值分解（SVD）、几何直观与极分解"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-14</div><div class="info-item-2">03. 奇异值分解（SVD）、几何直观与极分解</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — SVD (Gilbert Strang)本讲主线：正交基到正交基的映射 $\rightarrow$ $A^T A$ 与 $AA^T$ 的构造及求解陷阱 $\rightarrow$ SVD 四步几何变换 $\rightarrow$ 极分解（Polar Decomposition）与主成分低秩逼近。    一、 SVD 的核心目标：把正交基映射到正交基对于任意实矩阵 $A \in \mathbb{R}^{m \times n}$（设秩为 $r$），奇异值分解（Singular Value Decomposition, SVD）将 $A$ 写为： A = U \Sigma V^T其中：  $V \in \mathbb{R}^{n \times n}$：正交矩阵，列向量 $v_1, \dots, v_n$ 为右奇异向量（输入空间 $\mathbb{R}^n$ 的标准正交基）。 $...</div></div></div></a><a class="pagination-related" href="/2026/12/11/MIT18.065/01_Column_Space_and_Matrix_Factorization/" title="01. 列空间、CR&#x2F;CUR 分解与矩阵乘法新视角"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-11</div><div class="info-item-2">01. 列空间、CR&#x2F;CUR 分解与矩阵乘法新视角</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Lecture 1 (Gilbert Strang)本讲主线：列空间 $C(A)$ 与秩 $\rightarrow$ $A = CR$ 分解与“行秩 = 列秩” $\rightarrow$ 随机取样与 $CUR$ 分解 $\rightarrow$ 矩阵乘法 $AB$ 的外积视角。   一、 线性方程组与二次优化的等价视角在优化与机器学习中，求解线性方程组常对应一个二次函数最小化问题： Ax = b \iff \min_{x} f(x) = \frac{1}{2}x^T A x - x^T b 补充条件（易错点）：该等价关系严格成立的前提是 $A$ 为对称正定矩阵（SPD）（即 $A^T = A$ 且对任意 $x \ne 0$ 有 $x^T A x &gt; 0$）。对 $f(x)$ 求梯度得 $\nabla f(x) = \frac{1}{2}(A + A^T)x - b...</div></div></div></a><a class="pagination-related" href="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/" title="05. 随机线性代数、低秩求逆与 Woodbury 恒等式"><img class="cover" src="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-21</div><div class="info-item-2">05. 随机线性代数、低秩求逆与 Woodbury 恒等式</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Randomized Linear Algebra &amp; Low-Rank Matrix Inverse (Gilbert Strang)本讲主线：随机矩阵乘法与最优重要性采样 $\rightarrow$ 拉格朗日乘数法最小化方差 $\rightarrow$ 秩-1 扰动求逆（Sherman–Morrison）与秩-$k$ 推广（Woodbury 恒等式）$\rightarrow$ 递推最小二乘（RLS）与卡尔曼滤波核心更新。阅读提示：手写笔记中原本存在偏差或笔误的公式均保留并用 橙色字体 标出，同时在旁附上勘误。    一、随机线性代数：大规模矩阵乘法的采样近似当矩阵 $A \in \mathbb{R}^{m \times n}$ 与 $B \in \mathbb{R}^{n \times p}$ 极其庞大时，直接计算 $AB$ 的 $O(mnp)$ 代价过高。借...</div></div></div></a><a class="pagination-related" href="/2026/12/14/MIT18.065/02_Eigenvalues_Spectral_Theorem_and_Positive_Definite/" title="02. 特征值、谱定理与正定矩阵"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-14</div><div class="info-item-2">02. 特征值、谱定理与正定矩阵</div></div><div class="info-2"><div class="info-item-1"> 课程信息：MIT 18.065 (Spring 2018) Matrix Methods in Data Analysis, Signal Processing, and Machine Learning — Gilbert Strang本讲主线：特征值与动力系统 $\rightarrow$ 相似变换与对称/反对称矩阵 $\rightarrow$ 对角化与谱定理 $\rightarrow$ 正定矩阵与能量曲面。    一、 矩阵乘法、特征值与演化方程1. 列乘行视角与 $A = LU$矩阵乘法不仅可以看作“行乘列”，也可以看作列向量与行向量的外积（秩 1 矩阵）之和：  \begin{bmatrix} 2 & 3 \\ 4 & 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \begin{bmatrix} 2 & 3 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix} \begin{bmatrix} 0 & -5 \end{bmatrix}形如 $aa^T$ 的外...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/butterfly-icon.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">John Doe</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">Articles</div><div class="length-num">62</div></a><a href="/tags/"><div class="headline">Tags</div><div class="length-num">102</div></a><a href="/categories/"><div class="headline">Categories</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E9%80%86%E7%9F%A9%E9%98%B5%E4%B8%8E%E7%9F%A9%E9%98%B5%E5%B9%B3%E6%96%B9%E7%9A%84%E5%AF%BC%E6%95%B0%EF%BC%9A-frac-dA-1-dt-%E4%B8%8E-frac-dA-2-dt"><span class="toc-number">1.</span> <span class="toc-text">一、逆矩阵与矩阵平方的导数：$\frac{dA^{-1}}{dt}$ 与 $\frac{dA^2}{dt}$</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E9%80%86%E7%9F%A9%E9%98%B5%E7%9A%84%E5%AF%BC%E6%95%B0-frac-dA-1-t-dt"><span class="toc-number">1.1.</span> <span class="toc-text">1.1 逆矩阵的导数 $\frac{dA^{-1}(t)}{dt}$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E7%9F%A9%E9%98%B5%E5%B9%B3%E6%96%B9%E7%9A%84%E5%AF%BC%E6%95%B0-frac-d-dt-A-2-%EF%BC%88%E4%B8%8D%E5%8F%AF%E4%BA%A4%E6%8D%A2%E7%9A%84%E9%99%B7%E9%98%B1%EF%BC%81%EF%BC%89"><span class="toc-number">1.2.</span> <span class="toc-text">1.2 矩阵平方的导数 $\frac{d}{dt}A^2$（不可交换的陷阱！）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E7%89%B9%E5%BE%81%E5%80%BC%E4%B8%8E%E5%A5%87%E5%BC%82%E5%80%BC%E7%9A%84%E5%AF%BC%E6%95%B0%EF%BC%9A-frac-d-lambda-dt-%E4%B8%8E-frac-d-sigma-dt"><span class="toc-number">2.</span> <span class="toc-text">二、特征值与奇异值的导数：$\frac{d\lambda}{dt}$ 与 $\frac{d\sigma}{dt}$</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E7%89%B9%E5%BE%81%E5%80%BC%E7%9A%84%E5%AF%BC%E6%95%B0-frac-d-lambda-dt-y-T-frac-dA-dt-x"><span class="toc-number">2.1.</span> <span class="toc-text">2.1 特征值的导数 $\frac{d\lambda}{dt} &#x3D; y^T\frac{dA}{dt}x$</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E5%A5%87%E5%BC%82%E5%80%BC%E7%9A%84%E5%AF%BC%E6%95%B0-frac-d-sigma-dt-u-T-frac-dA-dt-v-%EF%BC%88%E5%AE%8C%E6%95%B4%E8%AF%81%E6%98%8E%EF%BC%89"><span class="toc-number">2.2.</span> <span class="toc-text">2.2 奇异值的导数 $\frac{d\sigma}{dt} &#x3D; u^T\frac{dA}{dt}v$（完整证明）</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E4%BD%8E%E7%A7%A9%E5%8D%8A%E6%AD%A3%E5%AE%9A%E6%89%B0%E5%8A%A8%E4%B8%8E%E4%BA%A4%E9%94%99%E5%AE%9A%E7%90%86"><span class="toc-number">3.</span> <span class="toc-text">三、低秩半正定扰动与交错定理</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E7%A7%A9-1-%E4%BA%A4%E9%94%99%E5%AE%9A%E7%90%86"><span class="toc-number">3.1.</span> <span class="toc-text">3.1 秩-1 交错定理</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E7%A7%A9-2-%E6%89%B0%E5%8A%A8%E4%B8%8E%E6%9F%AF%E8%A5%BF%E4%B8%BB%E5%AD%90%E7%9F%A9%E9%98%B5%E4%BA%A4%E9%94%99%E5%AE%9A%E7%90%86"><span class="toc-number">3.2.</span> <span class="toc-text">3.2 秩-2 扰动与柯西主子矩阵交错定理</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E9%9F%A6%E5%B0%94%E4%B8%8D%E7%AD%89%E5%BC%8F%EF%BC%88Weyl%E2%80%99s-Inequality%EF%BC%89"><span class="toc-number">4.</span> <span class="toc-text">四、韦尔不等式（Weyl’s Inequality）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E6%84%9F%E7%9F%A5%E5%8E%8B%E7%BC%A9%E4%B8%8E%E6%A0%B8%E8%8C%83%E6%95%B0%E7%9F%A9%E9%98%B5%E8%A1%A5%E5%85%A8%EF%BC%88Netflix-%E5%AE%9E%E4%BE%8B%EF%BC%89"><span class="toc-number">5.</span> <span class="toc-text">五、感知压缩与核范数矩阵补全（Netflix 实例）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%AC%94%E8%AE%B0%E4%B8%AD%E7%9A%84-3-times-3-Netflix-%E4%BE%8B%E5%AD%90%E7%B2%BE%E7%A1%AE%E6%B1%82%E8%A7%A3"><span class="toc-number">5.1.</span> <span class="toc-text">笔记中的 $3\times 3$ Netflix 例子精确求解</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%99%84%EF%BC%9A%E6%89%8B%E5%86%99%E7%AC%94%E8%AE%B0%E5%8B%98%E8%AF%AF%E9%80%9F%E6%9F%A5%E8%A1%A8%EF%BC%88%E7%AC%AC-1%EF%BD%9E2-%E9%A1%B5%EF%BC%89"><span class="toc-number">6.</span> <span class="toc-text">附：手写笔记勘误速查表（第 1～2 页）</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>Recent Posts</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/" title="06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全"><img src="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全"/></a><div class="content"><a class="title" href="/2026/12/23/MIT18.065/06_Matrix_Derivatives_Eigenvalue_Perturbation_and_Interlacing/" title="06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全">06. 矩阵微扰求导、交错定理、Weyl 不等式与核范数矩阵补全</a><time datetime="2026-12-23T12:30:00.000Z" title="Created 2026-12-23 20:30:00">2026-12-23</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/" title="05. 随机线性代数、低秩求逆与 Woodbury 恒等式"><img src="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="05. 随机线性代数、低秩求逆与 Woodbury 恒等式"/></a><div class="content"><a class="title" href="/2026/12/21/MIT18.065/05_Randomized_Linear_Algebra_and_Woodbury_Identity/" title="05. 随机线性代数、低秩求逆与 Woodbury 恒等式">05. 随机线性代数、低秩求逆与 Woodbury 恒等式</a><time datetime="2026-12-21T12:20:00.000Z" title="Created 2026-12-21 20:20:00">2026-12-21</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/21/paper/VAE/" title="Auto-Encoding Variational Bayes (VAE) 笔记与深度推导"><img src="/2026/12/21/paper/VAE/cover.jpg" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="Auto-Encoding Variational Bayes (VAE) 笔记与深度推导"/></a><div class="content"><a class="title" href="/2026/12/21/paper/VAE/" title="Auto-Encoding Variational Bayes (VAE) 笔记与深度推导">Auto-Encoding Variational Bayes (VAE) 笔记与深度推导</a><time datetime="2026-12-21T06:40:00.000Z" title="Created 2026-12-21 14:40:00">2026-12-21</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/18/paper/Idea/" title="Untitled">Untitled</a><time datetime="2026-12-18T06:44:29.659Z" title="Created 2026-12-18 14:44:29">2026-12-18</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/17/wang20k0zh/" title="从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）">从超球面上的对齐性与均匀性理解对比表征学习（Wang &amp; Isola, ICML 2020）</a><time datetime="2026-12-17T05:20:00.000Z" title="Created 2026-12-17 13:20:00">2026-12-17</time></div></div></div></div></div></div></main><footer id="footer"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By John Doe</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.0</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.0"></script><script src="/js/main.js?v=5.7.0"></script><div class="js-pjax"><script>(() => {
+  const changeScriptToMath = article => {
+    article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      const display = /mode=display/.test(el.type)
+      const node = document.createElement(display ? 'div' : 'span')
+      node.textContent = display
+        ? `$$${el.textContent}$$`
+        : `$${el.textContent}$`
+      el.parentNode.replaceChild(node, el)
+    })
+  }
+
+  const loadMathjax = () => {
+    const article = document.getElementById('article-container')
+    if (!article || article.querySelector('.hbe-container')) return
+    changeScriptToMath(article)
+
+    if (!window.MathJax) {
+      window.MathJax = {
+        loader: {
+          load: [
+            // Four font extension packages (optional)
+            //- '[tex]/bbm',
+            //- '[tex]/bboldx',
+            //- '[tex]/dsfont',
+            '[tex]/mhchem',
+            'ui/lazy'
+          ],
+          paths: {
+            'mathjax-newcm': '[mathjax]/../@mathjax/mathjax-newcm-font',
+
+            //- // Four font extension packages (optional)
+            //- 'mathjax-bbm-extension': '[mathjax]/../@mathjax/mathjax-bbm-font-extension',
+            //- 'mathjax-bboldx-extension': '[mathjax]/../@mathjax/mathjax-bboldx-font-extension',
+            //- 'mathjax-dsfont-extension': '[mathjax]/../@mathjax/mathjax-dsfont-font-extension',
+            'mathjax-mhchem-extension': '[mathjax]/../@mathjax/mathjax-mhchem-font-extension'
+          }
+        },
+        output: {
+          font: 'mathjax-newcm',
+        },
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+          packages: {
+            '[+]': [
+              'mhchem'
+            ]
+          }
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          lazyMargin: '200px',
+          enableMenu: true,
+          menuOptions: {
+            settings: {
+              enrich: false  // Turn off Braille and voice narration text automatic generation
+            }
+          },
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.typesetClear()
+      MathJax.typesetPromise([ article ])
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div></body></html>
